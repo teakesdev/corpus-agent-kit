@@ -431,7 +431,7 @@ FOUNDING DISCOUNT: $25 off the formation bundle, granted automatically at order 
 HOW TO ASK (one question at a time; skip any askIf that is not met):
 - principalOffice
   ask: Where should official mail go — street, city, state, ZIP?
-  why: This is the principal office on the filing. A home address is fine in most states. In Wyoming and Delaware only, a founder abroad can give an address outside the US: record its street, city and two-letter country code, with any province or region as the state. In other states they need a US street address, such as a mail-forwarding service. Maryland and New York need an office in that state. Put it in the URL hash (#street=&city=&zip=&country=&office_state=), never the query string.
+  why: This is the principal office on the filing. A home address is fine in most states. In Wyoming, Delaware and New Mexico only, a founder abroad can give an address outside the US: record its street, city and two-letter country code, with any province or region as the state. New Mexico's filing takes no principal office at all, so there it may be left out. In other states they need a US street address, such as a mail-forwarding service. Maryland and New York need an office in that state. Put it in the URL hash (#street=&city=&zip=&country=&office_state=), never the query string.
   default: none — ask if unknown`;
 const wyInput: PlanInput = { mode: "ready", activity: "Fictional software business", formationState: "WY", operatingState: null, operatingCity: "", entityType: "llc", campaign: {} };
 const wyTool = (extra: Partial<Record<string, string>> = {}): ToolCall => async name => extra[name] ?? (name === "formation.requirements" ? wyCatalog : name === "formation.lookup_naics" ? naicsReply : "No results found.");
@@ -492,16 +492,15 @@ describe("founder outside the US (request field)", () => {
     const p = await plan();
     const ein = p.items.find(i => i.id === "ein")!;
     expect(ein.category).toBe("ein");
-    expect(ein.body).toBe("An EIN is the LLC's US tax number. Banks and payment processors ask for it, and it is free from the IRS. The IRS online application needs the responsible party's SSN or ITIN and can't be used when the principal place of business is outside the US, so a founder without an SSN or ITIN requests the EIN with Form SS-4 by phone, fax or mail; the guide lists the IRS numbers. Corpus's EIN add-on uses the online application, so it can't get this EIN for you; apply directly with the IRS after the LLC is formed.");
+    expect(ein.body).toBe("An EIN is the LLC's US tax number. Banks and payment processors ask for it, and it is free from the IRS. The IRS online application needs the responsible party's SSN or ITIN and can't be used when the principal place of business is outside the US, so a founder without an SSN or ITIN requests the EIN with Form SS-4 by fax or mail; the IRS phone option is only for entities organized outside the US, not a US-formed LLC with an owner abroad. Corpus's EIN add-on uses the online application, so it can't get this EIN for you; apply directly with the IRS after the LLC is formed.");
     expect(ein.body).not.toMatch(/\+1 \d{3}|https?:|Cincinnati|a\.m\./);
     expect(ein.body).not.toContain("generally does not need a separate EIN");
     expect(ein.sourceIds).toEqual(["guide:nonres:ein", "guide:irs-ein", "guide:irs-ss4"]);
     const byId = (id: string) => p.sources.find(s => s.id === id)!;
     expect(byId("guide:nonres:ein")).toMatchObject({ kind: "guide", url: GUIDE_URL });
-    // The numbers the body defers to are in the quoted guide text.
-    expect(byId("guide:nonres:ein").excerpt).toContain("+1 267-941-1099");
-    expect(byId("guide:nonres:ein").excerpt).toContain("+1 304-707-9471");
-    expect(byId("guide:nonres:ein").excerpt).toContain("IRS EIN International Operation in Cincinnati");
+    // The quoted guide text matches the body: fax or mail, and no phone number for a US-formed LLC.
+    expect(byId("guide:nonres:ein").excerpt).toContain("Apply by fax or mail instead.");
+    expect(byId("guide:nonres:ein").excerpt).not.toMatch(/267-941-1099|by phone/);
     expect(byId("guide:irs-ein")).toMatchObject({ url: "https://www.irs.gov/businesses/small-businesses-self-employed/get-an-employer-identification-number", excerpt: "Official IRS page. No excerpt was retrieved; open the page for the current guidance." });
     expect(byId("guide:irs-ss4")).toMatchObject({ url: "https://www.irs.gov/instructions/iss4", excerpt: "Official IRS page. No excerpt was retrieved; open the page for the current guidance." });
     expect(p.sources.some(s => s.id === "guide:ein" || s.id === "guide:irs")).toBe(false);
@@ -526,22 +525,22 @@ describe("founder outside the US (request field)", () => {
     const at = p.items.findIndex(i => i.id === "entity");
     const o = p.items[at + 1];
     expect(o).toMatchObject({ id: "principal_office", category: "entity" });
-    expect(o.body).toContain("Corpus's formation intake accepts a principal office outside the US only for Wyoming and Delaware");
+    expect(o.body).toContain("Corpus's formation intake accepts a principal office outside the US only for Wyoming, Delaware and New Mexico");
     expect(o.body).toContain("two-letter country code");
     expect(o.body).toContain("Maryland and New York the address must be in that state");
     expect(o.body).toContain("You selected Wyoming, where the intake accepts an address abroad.");
     expect(o.body).not.toMatch(/https?:|More:/);
     // The guide and the live catalog's own sentence back it.
     expect(o.sourceIds).toEqual(["guide:nonres:office", "catalog:office"]);
-    expect(p.sources.find(s => s.id === "guide:nonres:office")).toMatchObject({ kind: "guide", url: GUIDE_URL, excerpt: expect.stringContaining("Corpus can use an address outside the United States for an LLC formed in Wyoming or Delaware.") });
-    expect(p.sources.find(s => s.id === "catalog:office")).toMatchObject({ kind: "catalog", url: "https://corpuslaw.us/formation", excerpt: expect.stringMatching(/^In Wyoming and Delaware only, .* Maryland and New York need an office in that state\.$/) });
+    expect(p.sources.find(s => s.id === "guide:nonres:office")).toMatchObject({ kind: "guide", url: GUIDE_URL, excerpt: expect.stringContaining("Corpus can use an address outside the United States for an LLC formed in Wyoming, Delaware or New Mexico,") });
+    expect(p.sources.find(s => s.id === "catalog:office")).toMatchObject({ kind: "catalog", url: "https://corpuslaw.us/formation", excerpt: expect.stringMatching(/^In Wyoming, Delaware and New Mexico only, .* Maryland and New York need an office in that state\.$/) });
     expect(p.sources.find(s => s.id === "catalog:office")!.excerpt).not.toContain("URL hash");
   });
   it("tailors the office sentence to the chosen state and keeps only the guide source when the catalog lacks the rule", async () => {
     expect(principalOfficeBody("TX")).toContain("You selected Texas, where the intake needs a US street address.");
     expect(principalOfficeBody("NY")).toContain("You selected New York, where the intake needs an office address in New York.");
     expect(principalOfficeBody(null)).not.toContain("You selected");
-    const p = await buildPlan({ ...wyInput, ownerAbroad: true }, { tool: wyTool({ "formation.requirements": wyCatalog.replace(/In Wyoming and Delaware only[^\n]*state\./, "") }) });
+    const p = await buildPlan({ ...wyInput, ownerAbroad: true }, { tool: wyTool({ "formation.requirements": wyCatalog.replace(/In Wyoming, Delaware and New Mexico only[^\n]*state\./, "") }) });
     expect(p.items.find(i => i.id === "principal_office")?.sourceIds).toEqual(["guide:nonres:office"]);
     expect(p.sources.some(s => s.id === "catalog:office")).toBe(false);
   });
@@ -796,8 +795,11 @@ describe("pricing lines for display", () => {
     expect(pricingLineForDisplay("PRICE (live): $1,293.00 all-in — z. Optional EIN add-on: +$1,075.00. Tell the founder.", true)).toBe("PRICE (live): $1,293.00 all-in — z.");
   });
   it("finds the principal-office rule only when the live sentence is intact", () => {
-    expect(officeRuleFromCatalog(wyCatalog)).toMatch(/^In Wyoming and Delaware only, a founder abroad can give an address outside the US/);
+    expect(officeRuleFromCatalog(wyCatalog)).toMatch(/^In Wyoming, Delaware and New Mexico only, a founder abroad can give an address outside the US/);
     expect(officeRuleFromCatalog("In Wyoming and Delaware only, something else.")).toBeNull();
+    // The pre-New-Mexico catalog wording (live until 2026-12-05) still matches, so a stale catalog keeps its source.
+    expect(officeRuleFromCatalog("In Wyoming and Delaware only, a founder abroad can give an address outside the US. Maryland and New York need an office in that state.")).toMatch(/^In Wyoming and Delaware only/);
+    expect(officeRuleFromCatalog("In Wyoming, Delaware and New Mexico only, something else.")).toBeNull();
     expect(officeRuleFromCatalog("nothing")).toBeNull();
   });
 });

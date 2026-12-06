@@ -4,7 +4,7 @@
  * through is checked line by line first.
  *
  * Provenance. The legal statements below paraphrase the Corpus guide
- * https://corpuslaw.us/guides/form-a-us-llc-as-a-non-resident (last checked 2026-11-05 in apps/web, lib/guide-llc-non-resident.ts),
+ * https://corpuslaw.us/guides/form-a-us-llc-as-a-non-resident (last checked 2026-12-06 in apps/web, app/guides/form-a-us-llc-as-a-non-resident/page.tsx),
  * which read each one from the IRS pages named in the text. Nothing is added beyond what that guide states.
  *
  * DEPLOY ORDER: the sources below carry four URLs the web client's allowlist (apps/web
@@ -26,7 +26,7 @@ export const ABROAD_EIN_TITLE = "Get an EIN without an SSN or ITIN";
 export const ABROAD_EIN =
   "An EIN is the LLC's US tax number. Banks and payment processors ask for it, and it is free from the IRS. " +
   "The IRS online application needs the responsible party's SSN or ITIN and can't be used when the principal place of business is outside the US, " +
-  "so a founder without an SSN or ITIN requests the EIN with Form SS-4 by phone, fax or mail; the guide lists the IRS numbers. " +
+  "so a founder without an SSN or ITIN requests the EIN with Form SS-4 by fax or mail; the IRS phone option is only for entities organized outside the US, not a US-formed LLC with an owner abroad. " +
   "Corpus's EIN add-on uses the online application, so it can't get this EIN for you; apply directly with the IRS after the LLC is formed.";
 
 export const FORM_5472_TITLE = "File the yearly Form 5472 for a foreign-owned LLC";
@@ -43,14 +43,13 @@ const irsSource = (id: string, label: string, url: string): PlanSource => ({ id,
 
 /**
  * The ledger entries behind the three non-US items. The Corpus excerpts are quoted from the guide's own sections
- * (checked 2026-11-05); the IRS pages were not fetched here, so they carry the same no-excerpt note as the existing IRS source.
+ * (checked 2026-12-06); the IRS pages were not fetched here, so they carry the same no-excerpt note as the existing IRS source.
  */
 export const ABROAD_SOURCES: Record<string, PlanSource> = Object.fromEntries([
   guideSource("guide:nonres:ein", "Corpus guide — getting an EIN without an SSN",
     "The online application probably isn't for you. It needs the responsible party's SSN or ITIN, and it can't be used when the principal place of business is outside the US. " +
-    "Apply by phone, fax or mail instead. With no legal residence, principal place of business or principal office in the US, call +1 267-941-1099 (not toll-free; 6 a.m.–11 p.m. Eastern, Monday–Friday), " +
-    "fax Form SS-4 to +1 304-707-9471 from outside the US, or mail it to the IRS EIN International Operation in Cincinnati, which takes about four weeks. " +
-    "Corpus's EIN add-on uses the online application, so it can't do this for you today. You apply directly with the IRS after the LLC is formed."),
+    "Apply by fax or mail instead. Use the IRS routing instructions for your location. " +
+    "The IRS phone option is only for entities organized outside the US and its territories, not a US-formed LLC with an owner abroad."),
   irsSource("guide:irs-ein", "IRS — Get an employer identification number", IRS_EIN),
   irsSource("guide:irs-ss4", "IRS — Instructions for Form SS-4", IRS_SS4),
   guideSource("guide:nonres:5472", "Corpus guide — Form 5472",
@@ -59,7 +58,8 @@ export const ABROAD_SOURCES: Record<string, PlanSource> = Object.fromEntries([
     "The penalty for not filing is $25,000 per year (26 U.S.C. § 6038A(d))."),
   irsSource("guide:irs-5472", "IRS — Instructions for Form 5472", IRS_5472),
   guideSource("guide:nonres:office", "Corpus guide — the principal office address",
-    "Corpus can use an address outside the United States for an LLC formed in Wyoming or Delaware. Other states need a US street address, so many founders abroad use a US mail-forwarding service. " +
+    "Corpus can use an address outside the United States for an LLC formed in Wyoming, Delaware or New Mexico, and New Mexico's filing asks for no office address at all. " +
+    "Other states need a US street address, so many founders abroad use a US mail-forwarding service. " +
     "Maryland and New York need the office to be in that state. The registered agent's address can't double as your business address."),
 ].map(source => [source.id, source]));
 
@@ -69,7 +69,8 @@ export const PRINCIPAL_OFFICE_SOURCE_IDS = ["guide:nonres:office"];
 
 export const PRINCIPAL_OFFICE_TITLE = "Check where the principal office can be";
 const OFFICE_GENERAL =
-  "Corpus's formation intake accepts a principal office outside the US only for Wyoming and Delaware: give its street, city and two-letter country code. " +
+  "Corpus's formation intake accepts a principal office outside the US only for Wyoming, Delaware and New Mexico: give its street, city and two-letter country code " +
+  "(New Mexico's filing takes no principal office, so there it may be left out). " +
   "For other states the intake needs a US street address (many founders abroad use a US mail-forwarding service), and for Maryland and New York the address must be in that state. " +
   "The registered agent's address can't double as your business address. This is Corpus's intake rule, not a statement of state law.";
 
@@ -77,7 +78,7 @@ const OFFICE_GENERAL =
 export function principalOfficeBody(formationState: string | null): string {
   const name = formationState ? STATES[formationState] : undefined;
   const chosen = !formationState || !name ? ""
-    : formationState === "WY" || formationState === "DE" ? `You selected ${name}, where the intake accepts an address abroad.`
+    : formationState === "WY" || formationState === "DE" || formationState === "NM" ? `You selected ${name}, where the intake accepts an address abroad.`
     : formationState === "MD" || formationState === "NY" ? `You selected ${name}, where the intake needs an office address in ${name}.`
     : `You selected ${name}, where the intake needs a US street address.`;
   return (OFFICE_GENERAL + " " + chosen).trim();
@@ -88,7 +89,7 @@ export function principalOfficeBody(formationState: string | null): string {
  * text as its source. Null when the catalog does not carry it (then the item stays unsourced rather than guessing).
  */
 export function officeRuleFromCatalog(catalog: string): string | null {
-  const match = catalog.match(/In Wyoming and Delaware only, [^\n]*?Maryland and New York need an office in that state\./);
+  const match = catalog.match(/In Wyoming(?: and Delaware|, Delaware and New Mexico) only, [^\n]*?Maryland and New York need an office in that state\./);
   return match && match[0].length <= 600 ? match[0] : null;
 }
 

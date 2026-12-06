@@ -219,7 +219,8 @@ returned, its jurisdiction (`level` is `federal` for federal law), the `heading`
 ## What you cannot do, and must not imply you can
 
 A founder outside the US can form through Corpus: no citizenship, residency or visa is needed. In
-Wyoming and Delaware, `principalOffice` takes an address abroad with its two-letter `country`; other
+Wyoming, Delaware and New Mexico, `principalOffice` takes an address abroad with its two-letter `country`
+(New Mexico's filing takes no principal office, so there it may be left out); other
 states need a US street address, such as a mail-forwarding service, and Maryland and New York need
 one in that state. The EIN add-on uses the IRS online application, so it needs the responsible
 party's SSN or ITIN and a US principal office. For a founder with no SSN or ITIN, corpuslaw.us may
@@ -229,8 +230,7 @@ Corpus emails it and they send back a scan or clear photo; allow up to 14 days a
 is formed for the application to be prepared and submitted, then the IRS usually takes about 4–8
 weeks); check `formation.requirements` or https://corpuslaw.us/formation/pricing for whether it
 is on sale and at what price, and send the founder to corpuslaw.us for it, since it cannot be
-bought through the API or MCP. Founders can also apply free with IRS Form SS-4 by phone, fax or
-mail.
+bought through the API or MCP. Founders can also apply free with IRS Form SS-4 by fax or mail.
 
 State these plainly if the user asks whether this is safe:
 
