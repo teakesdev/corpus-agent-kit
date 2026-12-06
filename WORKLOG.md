@@ -170,3 +170,19 @@ the mirrored bytes and `npm test` fails when one changes here; Corpus fails its 
 test when upstream changes without a re-mirror. READMEs, install docs and the
 Cursor descriptions no longer describe a USDC-only checkout. Nothing was published
 outside GitHub; external listings still carry the old copy until republished.
+
+## 2026-12-06 — skills re-mirrored; autopilot non-US facts brought up to date
+
+Corpus trunk (`44f58b6f7`) had changed the formation skill without a re-mirror, so
+`mirror-kit-skills.mjs --check` failed for the kit and for corpus-hermes. Re-mirrored:
+New Mexico now takes a principal office abroad (its filing takes none), and the no-SSN
+EIN path is Form SS-4 by fax or mail. Both are live on corpuslaw.us.
+
+The autopilot carried the same two stale facts in its fixed wording, and its
+`officeRuleFromCatalog` regex only matched the old "In Wyoming and Delaware only"
+catalog sentence, so against the live catalog (which now names New Mexico) the
+principal-office item lost its catalog source. The regex accepts both wordings; the EIN
+item and guide excerpt no longer tell a US-formed LLC to phone the IRS; the system
+prompt says line 7d (December 2026 SS-4). Not deployed: the FC service ships separately.
+External listings still carry older copy until republished (Corpus
+`docs/runbooks/agent-kit-republish-2026-11.md`).
