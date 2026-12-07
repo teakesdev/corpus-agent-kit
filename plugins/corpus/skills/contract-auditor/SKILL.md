@@ -68,9 +68,10 @@ already said so:
    photo or a scan, the model that reads images runs on this computer too.
 2. Nothing leaves this computer during the audit. This plugin adds a Corpus
    MCP server (law search, formation) that reaches corpuslaw.us, and you call
-   it only when you choose to. During an audit, never call the Corpus tools or
-   any other network tool, and never pass text from the contract
-   to anything that leaves this computer. If Corpus Open is also installed,
+   it only when you choose to. Until the risk summary is written, never call
+   the Corpus tools or any other network tool, and never pass text from the
+   contract to anything that leaves this computer (the one later exception is
+   under "Never"). If Corpus Open is also installed,
    its `citation_guard` condition still applies: `local` or `off`, or no case
    folder set.
 
@@ -198,8 +199,9 @@ lists before you write the numbers. Show the person the summary.
 - Call the contract "safe", "standard" or "fine to sign". Say what you found.
 - Invent a clause, number, date, party or law, or cite a statute from memory.
   Whether a clause is enforceable where the person lives is a question for a
-  lawyer. If the person wants the statute text and a Corpus law-search tool is
-  available, offer it, and use it only after they agree, since a search sends
-  the query words (never the contract) off this computer.
+  lawyer. If, after the summary is written, the person wants the statute text
+  and a Corpus law-search tool is available, offer it, and use it only after
+  they agree, since a search sends the query words (never the contract) off
+  this computer.
 - Send, sign, accept or negotiate anything on the person's behalf. Drafting a
   reply email is fine when asked; leave it as a draft for them to send.

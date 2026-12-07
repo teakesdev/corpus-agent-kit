@@ -2,7 +2,7 @@
 # change them upstream, then re-mirror with Corpus's scripts/mirror-kit-skills.mjs.
 c6bf856f222e5f88357ac85fb1d104baa10947cca8eece08e067f089c16824f1  overlays/openai/snippets/first-response.md
 f997708149077547ae346652ca065228bb0d0f906df19d9672a37262459a7390  overlays/openai/snippets/hard-rule.md
-9c355f902d15e7cdaea20f157df466718b552317d5a51a835d8fb31d2756ca40  skills/contract-auditor/SKILL.md
+8d269366ef551a7f6fe08bc51caa217fee3ee65009c49682fc363e0eae4e9908  skills/contract-auditor/SKILL.md
 b97fc97ef5dfd44303670867ccef5e3032865c368cd1195e79aea1dbb1276f4d  skills/contract-auditor/references/clause-checklist.md
 3afefc39bdaba184d05267675669201522b25705763dd68fb27dbca13ee248e9  skills/contract-auditor/references/redline-library.md
 09a3c0fe8c7b1db01ee6795af7f5509626f57f298191e9861e286ff105320155  skills/contract-auditor/scripts/scan_contract.py
