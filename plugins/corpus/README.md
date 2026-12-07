@@ -21,6 +21,14 @@ sources, with a verbatim citation on every result.
   requirements) and quote the returned citation. Corpus holds more than two million provisions;
   `law.list_coverage` reports which jurisdictions are searchable, and the assistant says so when
   one is not covered.
+- **Two offline audit skills.** `contract-auditor` reads a contract on your computer and flags
+  auto-renewal and cancellation-window traps, uncapped or one-sided liability and indemnity, IP
+  ownership grabs, fee escalators and one-sided termination, quoting each clause exactly and
+  suggesting a redline. `invoice-auditor` checks an invoice or a folder of them for math errors,
+  duplicates and prices above the contract's rates; a script does all the arithmetic. Both are
+  first reads, not legal or accounting advice. Neither calls the Corpus tools or any other network
+  tool during an audit, and step 0 of each has the person confirm the model runs on their own
+  computer before the file is opened. With a local model, nothing leaves the computer.
 
 ## Install
 
@@ -31,14 +39,23 @@ Claude Code:
 /plugin install corpuslaw-formation@corpus-agent-kit
 ```
 
-No account or API key is needed to start. Other harnesses (Hermes, Cursor, OpenAI Codex, Gemini
-CLI, Qwen Code, Kimi Code): see [docs/INSTALL.md](../../docs/INSTALL.md).
+Hermes (one command; `--enable` turns the plugin on, which Hermes otherwise leaves to a separate step):
+
+```
+hermes plugins install teakesdev/corpus-agent-kit/plugins/corpus --enable
+```
+
+No account or API key is needed to start. Other harnesses (Cursor, OpenAI Codex, Gemini CLI, Qwen
+Code, Kimi Code): see [docs/INSTALL.md](../../docs/INSTALL.md).
 
 ## What it connects to
 
 One hosted MCP server: `https://corpuslaw.us/api/mcp` (Streamable HTTP, no sign-in). The plugin
-has no hooks, scripts, local servers or bundled executables, and it fetches no instructions from
-the network.
+has no hooks, local servers or background processes, and it fetches no instructions from the
+network. The one thing it bundles that can run is a Python script in each audit skill
+(`contract-auditor/scripts/scan_contract.py`, `invoice-auditor/scripts/audit_invoices.py`); the
+assistant runs one only when you ask for an audit. Each uses the Python standard library only, makes
+no network calls, and reads and writes files on your computer.
 
 When the MCP tools are not available, the formation skill falls back to plain HTTPS reads on
 corpuslaw.us: live pricing (`/api/formation/pricing`), industry-code lookup (`/api/naics`), a
@@ -50,6 +67,9 @@ compliance lookup (`/api/formation/compliance/warm`) and provider comparison dat
 - Legal searches send the query text and jurisdiction to corpuslaw.us.
 - A formation intake sends the founder's name, email, phone, address and business details to
   corpuslaw.us, through the MCP tools or the prefilled link the founder opens.
+- The audit skills send nothing: their scripts make no network calls, and the assistant is told to
+  call no Corpus or other network tool during an audit. The one place text can leave your computer
+  is the model itself, which is why step 0 asks whether it runs locally.
 - It never asks for a Social Security Number. An optional EIN service is bought on corpuslaw.us
   only, never through the plugin.
 

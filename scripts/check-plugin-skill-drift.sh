@@ -2,12 +2,18 @@
 # Regenerate plugins/corpus/skills from the canonical skill roots and fail on
 # drift. Generated SKILL.md files are the canonical bytes plus a stamp line
 # immediately after the closing frontmatter fence (Agent Plugins v1 requires
-# `---` at byte 0, so the stamp must never be first). Other packaged files
-# (skill `references/`) get the same stamp after the first line.
+# `---` at byte 0, so the stamp must never be first). Other packaged Markdown
+# files (skill `references/`, `templates/`) get the same stamp after the first
+# line.
 #
-# Packaged per skill: SKILL.md and anything under references/. Skill READMEs
-# stay at the canonical roots (they describe copying a skill folder, not the
-# plugin package).
+# Files that are not Markdown (scripts/*.py, templates/*.json) are copied byte
+# for byte with no stamp: a stamp would break a JSON file, and a `#!` line must
+# stay on line 1. They are compared by SHA-256 against the canonical file, and
+# their executable bit must match.
+#
+# Packaged per skill: SKILL.md and anything under references/, scripts/ and
+# templates/. Skill READMEs stay at the canonical roots (they describe copying a
+# skill folder, not the plugin package).
 #
 # Usage:
 #   scripts/check-plugin-skill-drift.sh          # compare, exit 1 on drift
@@ -18,6 +24,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CANONICAL_NAMES=(
   corpus-business-formation
   corpus-legal-research
+  contract-auditor
+  invoice-auditor
 )
 PLUGIN_SKILLS="$ROOT/plugins/corpus/skills"
 WRITE=0
@@ -43,6 +51,7 @@ write = sys.argv[2] == "1"
 names = sys.argv[3:]
 plugin_skills = root / "plugins" / "corpus" / "skills"
 frontmatter_close = re.compile(r"\n---\s*\n")
+PACKAGED_DIRS = ("references", "scripts", "templates")
 stamp_line = re.compile(
     r"^<!-- generated from (?P<rel>skills/.+?) — edit there -->\n",
     re.M,
@@ -81,6 +90,22 @@ def sha256(data: str) -> str:
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def is_markdown(rel: Path) -> bool:
+    return rel.suffix.lower() == ".md"
+
+
+def is_junk(path: Path) -> bool:
+    return path.name == ".DS_Store" or "__pycache__" in path.parts or path.suffix == ".pyc"
+
+
+def is_executable(path: Path) -> bool:
+    return bool(path.stat().st_mode & 0o111)
+
+
 def frontmatter_description(text: str) -> str:
     match = re.search(r"^description:\s*(.*)$", text, re.M)
     if not match:
@@ -97,11 +122,12 @@ def packaged_rel_paths(name: str) -> list[Path]:
     skill_md = src_root / "SKILL.md"
     if skill_md.is_file():
         files.append(Path("SKILL.md"))
-    refs = src_root / "references"
-    if refs.is_dir():
-        for path in sorted(refs.rglob("*")):
-            if path.is_file() and path.name != ".DS_Store":
-                files.append(path.relative_to(src_root))
+    for sub in PACKAGED_DIRS:
+        folder = src_root / sub
+        if folder.is_dir():
+            for path in sorted(folder.rglob("*")):
+                if path.is_file() and not is_junk(path):
+                    files.append(path.relative_to(src_root))
     return files
 
 
@@ -109,6 +135,7 @@ def iter_plugin_rel_paths(skill_dir: Path) -> list[Path]:
     if not skill_dir.is_dir():
         return []
     files: list[Path] = []
+    # Only .DS_Store is ignored here: a stray __pycache__ in the package is reported as an extra file.
     for path in sorted(skill_dir.rglob("*")):
         if path.is_file() and path.name != ".DS_Store":
             files.append(path.relative_to(skill_dir))
@@ -186,6 +213,14 @@ try:
         for rel_path in rels:
             canon_rel = f"skills/{name}/{rel_path.as_posix()}"
             src = root / canon_rel
+            dest = dest_root / rel_path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not is_markdown(rel_path):
+                # Not Markdown: no stamp. The bytes and the mode are the canonical file's.
+                shutil.copyfile(src, dest)
+                shutil.copymode(src, dest)
+                expected_hashes[canon_rel] = sha256_bytes(src.read_bytes())
+                continue
             canonical = src.read_text(encoding="utf-8")
             generated = stamp_text(canonical, canon_rel)
             stripped, stamp_rel = strip_stamp(generated)
@@ -193,8 +228,6 @@ try:
                 raise SystemExit(f"{canon_rel}: stamp path mismatch ({stamp_rel!r})")
             if stripped != canonical.lstrip("\ufeff"):
                 raise SystemExit(f"{canon_rel}: stamped copy is not reversible to canonical")
-            dest = dest_root / rel_path
-            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(generated, encoding="utf-8")
             expected_hashes[canon_rel] = sha256(canonical.lstrip("\ufeff"))
 
@@ -246,6 +279,19 @@ try:
             generated_path = plugin_skills / name / rel_path
             expected_path = tmp / name / rel_path
             if not generated_path.is_file():
+                continue
+            if not is_markdown(rel_path):
+                canonical_path = root / canon_rel
+                if sha256_bytes(generated_path.read_bytes()) != expected_hashes[canon_rel]:
+                    errors.append(
+                        f"plugins/corpus/skills/{name}/{rel_path.as_posix()} is not byte-identical to "
+                        f"{canon_rel} (files that are not Markdown are copied with no stamp; run --write)"
+                    )
+                elif is_executable(generated_path) != is_executable(canonical_path):
+                    errors.append(
+                        f"plugins/corpus/skills/{name}/{rel_path.as_posix()} differs from {canon_rel} "
+                        "in its executable bit"
+                    )
                 continue
             actual = generated_path.read_text(encoding="utf-8")
             expected = expected_path.read_text(encoding="utf-8")

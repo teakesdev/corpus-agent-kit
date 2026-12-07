@@ -18,6 +18,10 @@ Open-source connectors for [Corpus Law](https://corpuslaw.us). Two jobs, one ser
   compares filing options and prepares the filing. Every filing stops at a
   human approval gate, where a person reviews it and pays.
 
+The plugin also carries two offline skills, `contract-auditor` and
+`invoice-auditor`: audit a contract or an invoice on your own computer, and
+nothing leaves it when the model is local.
+
 [![Winner — Qwen Cloud Hackathon, Track 4](https://img.shields.io/badge/Winner-Qwen%20Cloud%20Hackathon%20·%20Track%204-6f42c1)](https://devpost.com/software/corpus-mcp)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![smithery badge](https://smithery.ai/badge/renaissanceaisolutions/corpus-legal)](https://smithery.ai/servers/renaissanceaisolutions/corpus-legal)
@@ -82,11 +86,22 @@ Two portable [Agent Skills](https://agentskills.io/specification):
 - [`skills/corpus-business-formation/`](skills/corpus-business-formation/) — LLC / nonprofit intake
 - [`skills/corpus-legal-research/`](skills/corpus-legal-research/) — live statute search
 
+Two more skills run offline, on your own computer, with a local model. They call
+no Corpus tool and send nothing anywhere (step 0 of each checks that before it
+opens your file):
+
+- [`skills/contract-auditor/`](skills/contract-auditor/) — read a contract and
+  flag auto-renewal traps, one-sided liability and IP clauses, with exact quotes
+  and suggested redlines
+- [`skills/invoice-auditor/`](skills/invoice-auditor/) — check invoices and
+  receipts for math errors, duplicates and charges above the contract's rates,
+  with the arithmetic done by a script
+
 Copy either folder into Claude Code, Codex, Cursor, VS Code, or Hermes and the
 agent learns to reach for Corpus *before any MCP connection exists*
 ([install paths](skills/corpus-business-formation/README.md)).
 
-Or install **both skills plus the MCP URL** as one plugin. This repo is a
+Or install **the skills plus the MCP URL** as one plugin. This repo is a
 plugin marketplace. For **OpenAI Codex**, use a local checkout or the extracted
 OpenAI release archive:
 
@@ -107,20 +122,23 @@ For **Claude Code**:
 ```
 
 Hermes installs the same bundle as an Agent Plugins v1 package
-(`plugins/corpus/`):
+(`plugins/corpus/`), all four skills and the MCP URL, with one command:
 
 ```bash
-hermes plugins install teakesdev/corpus-agent-kit/plugins/corpus
-hermes plugins enable corpus
+hermes plugins install teakesdev/corpus-agent-kit/plugins/corpus --enable
+```
+
+Portable packages install **disabled** in Hermes unless you pass `--enable`, which
+is your consent to turn the plugin on. Without it, run
+`hermes plugins enable corpus` afterwards. To check the install, optionally run:
+
+```bash
 hermes plugins doctor corpus --ci
 ```
 
-Portable packages install **disabled** in Hermes; enable is a separate consent
-step.
-
 **Qwen Code**, **Gemini CLI** and **Kimi Code** install the repository itself
 (`qwen-extension.json`, `gemini-extension.json` and `kimi.plugin.json` at the
-root load both skills, the hosted MCP URL and the [`CORPUS.md`](CORPUS.md)
+root load all four skills, the hosted MCP URL and the [`CORPUS.md`](CORPUS.md)
 context):
 
 ```bash
@@ -195,6 +213,9 @@ jurisdiction is not covered rather than guessing.
 - **`widget/`** — embeddable law-search widget (Preact, ~12 kB gzipped).
 - **`skills/corpus-business-formation/`** — portable Agent Skill (formation).
 - **`skills/corpus-legal-research/`** — portable Agent Skill (live statute search).
+- **`skills/contract-auditor/`** and **`skills/invoice-auditor/`** — portable
+  Agent Skills that audit a contract or an invoice offline, with a local model.
+  Each carries its own `scripts/` and `templates/`.
 - **`plugins/corpus/`** — plugin wrappers for Hermes, Claude Code, and Cursor,
   sharing generated skills and the headerless hosted MCP endpoint. Install guide:
   [`docs/INSTALL.md`](docs/INSTALL.md).

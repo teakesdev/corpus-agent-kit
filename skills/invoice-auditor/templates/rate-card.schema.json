@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rate card, from a contract, SOW or price list",
+  "description": "The prices a contract allows, for scripts/audit_invoices.py --rates. Copy each rate exactly as the contract prints it. 'source' says where in the contract it is, so a finding can cite it.",
+  "type": "object",
+  "required": ["rates"],
+  "properties": {
+    "source_file": {"type": "string"},
+    "vendor_name": {"type": ["string", "null"], "description": "The vendor as the contract names it. An invoice from another vendor is not compared with these prices."},
+    "currency": {"type": ["string", "null"], "description": "Three-letter code, e.g. USD, by the same rule as the invoices. An invoice in another currency, or with none when this has one, is not compared."},
+    "decimal_comma": {"type": "boolean", "description": "true when the contract writes decimals with a comma (1.234,56)."},
+    "rates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "rate"],
+        "properties": {
+          "key": {"type": "string", "description": "The contract's own key or row label (A-1, Item 3); make one up only if it has none."},
+          "description": {"type": "string"},
+          "unit": {"type": ["string", "null"], "description": "hour, month, each, user..."},
+          "rate": {"type": ["string", "number"]},
+          "max_quantity": {"type": ["string", "number", "null"], "description": "The most units the contract allows in a period, e.g. 40 for '40 hours in any calendar month'."},
+          "cap_period": {"enum": ["invoice", "calendar_month", null], "description": "What the cap counts: each invoice, or every invoice's lines with service dates in one calendar month. null when the contract does not say; the cap is then reported as not checked."},
+          "source": {"type": "string", "description": "Where it is, e.g. 'Exhibit A, row A-1'."}
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "source_file": "contracts/statement-of-work.pdf",
+      "vendor_name": "Example Design Studio LLC",
+      "currency": "USD",
+      "rates": [
+        {"key": "1", "description": "Designer", "unit": "hour", "rate": "$95.00", "max_quantity": "20", "cap_period": "calendar_month", "source": "SOW §4, row 1 (20 hours a month)"},
+        {"key": "2", "description": "Stock image license", "unit": "each", "rate": "$25.00", "max_quantity": null, "cap_period": null, "source": "SOW §4, row 2"}
+      ]
+    }
+  ]
+}
