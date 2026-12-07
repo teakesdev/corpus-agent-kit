@@ -1,8 +1,8 @@
 {
   "name": "corpus",
-  "displayName": "Corpus",
-  "version": "0.3.0",
-  "description": "Search and cite US law from official sources, and run an LLC or nonprofit formation intake end to end. Never auto-files \u2014 filing still needs human approval. The founder pays by hosted Stripe link or USDC and confirms by email.",
+  "displayName": "Corpus Business & LLC Formation",
+  "version": "0.4.0",
+  "description": "Form a US LLC or nonprofit in any state: the agent runs the intake and the founder reviews and pays on corpuslaw.us. Never auto-files; filing still needs human approval. Also audits contracts and invoices, and searches and cites US law from official sources.",
   "author": {
     "name": "Corpus",
     "email": "renaissanceaisolutions@gmail.com"

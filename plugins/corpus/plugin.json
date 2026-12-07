@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "corpus",
-  "version": "0.3.0",
-  "description": "US legal research + business-formation knowledge for agent harnesses",
+  "version": "0.4.0",
+  "description": "Corpus Business & LLC Formation: form a US LLC or nonprofit in any state, audit contracts and invoices, and search US law with citations",
   "author": {
     "name": "Corpus",
     "url": "https://corpuslaw.us"
@@ -10,5 +10,5 @@
   "homepage": "https://corpuslaw.us",
   "repository": "https://github.com/teakesdev/corpus-agent-kit",
   "license": "Apache-2.0",
-  "keywords": ["legal", "law", "formation", "llc", "compliance", "mcp"]
+  "keywords": ["business-formation", "llc", "llc-formation", "nonprofit", "contracts", "invoices", "legal", "law", "compliance", "mcp"]
 }

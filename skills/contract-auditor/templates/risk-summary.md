@@ -2,7 +2,7 @@
 
 **Reviewed for:** {the party the person is, e.g. Customer (Copperleaf Studio LLC)}
 **Other party:** {name}
-**Reviewed on:** {YYYY-MM-DD}, {"on this computer, with a local model; the contract was not sent anywhere." when step 0 was confirmed, or "not offline: <what was sent where>." when the person chose to go ahead without it}
+**Reviewed on:** {YYYY-MM-DD}, {"on this computer, with a local model; the contract was not sent anywhere." when the model runs on this computer, or "with <model>, a hosted model: the contract's text went to <provider>; nothing else was sent." when it does not}
 
 **Bottom line:** {High count} high, {Medium count} medium, {Low count} low, counting the findings table and the missing protections.
 {One or two plain sentences naming the biggest risks. No verdict on whether to sign.}

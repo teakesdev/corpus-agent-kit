@@ -1,6 +1,7 @@
-# Corpus: Business Formation (LLCs and nonprofits, plus US law search)
+# Corpus Business & LLC Formation
 
-Form a US LLC or nonprofit corporation from a conversation. Claude runs the intake, checks the
+Form a US LLC or nonprofit corporation from a conversation, audit the contracts and invoices
+that come with running it, and look up the law that applies. Claude runs the intake, checks the
 state's requirements and live price, and gives the founder one prefilled link on corpuslaw.us to
 review and pay. Claude can also search current US federal, state and municipal law from official
 sources, with a verbatim citation on every result.
@@ -21,14 +22,15 @@ sources, with a verbatim citation on every result.
   requirements) and quote the returned citation. Corpus holds more than two million provisions;
   `law.list_coverage` reports which jurisdictions are searchable, and the assistant says so when
   one is not covered.
-- **Two offline audit skills.** `contract-auditor` reads a contract on your computer and flags
+- **Contract and invoice auditors.** `contract-auditor` reads a contract and flags
   auto-renewal and cancellation-window traps, uncapped or one-sided liability and indemnity, IP
   ownership grabs, fee escalators and one-sided termination, quoting each clause exactly and
   suggesting a redline. `invoice-auditor` checks an invoice or a folder of them for math errors,
   duplicates and prices above the contract's rates; a script does all the arithmetic. Both are
-  first reads, not legal or accounting advice. Neither calls the Corpus tools or any other network
-  tool during an audit, and step 0 of each has the person confirm the model runs on their own
-  computer before the file is opened. With a local model, nothing leaves the computer.
+  first reads, not legal or accounting advice. They work with any model Hermes runs. Neither
+  calls the Corpus tools or any other network tool during an audit, and step 0 of each tells the
+  person where the file goes before it is opened: with a local model it stays on the computer;
+  with a hosted model, its text goes to that model's provider.
 
 ## Install
 
@@ -69,7 +71,8 @@ compliance lookup (`/api/formation/compliance/warm`) and provider comparison dat
   corpuslaw.us, through the MCP tools or the prefilled link the founder opens.
 - The audit skills send nothing: their scripts make no network calls, and the assistant is told to
   call no Corpus or other network tool during an audit. The one place text can leave your computer
-  is the model itself, which is why step 0 asks whether it runs locally.
+  is the model itself: a hosted model receives what it reads, which step 0 says before the file is
+  opened, and a local model keeps everything on the computer.
 - It never asks for a Social Security Number. An optional EIN service is bought on corpuslaw.us
   only, never through the plugin.
 
