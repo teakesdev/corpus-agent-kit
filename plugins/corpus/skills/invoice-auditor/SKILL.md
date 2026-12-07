@@ -2,7 +2,7 @@
 name: invoice-auditor
 description: Audit one vendor invoice or a folder of invoices and receipts, privately (fully offline with a local model), reading PDFs and photos with the model's own vision, then checking with code (never mental math) for line-item math errors, subtotal, tax and total mismatches, duplicate invoice numbers and duplicate charges across the folder, prices and hours above a contract or SOW rate card, changed payment details, missing vendor and tax fields and other billing anomalies, and write a Markdown summary plus a CSV audit ledger. Use when the person asks to audit, check, reconcile or verify invoices, bills or receipts, or asks whether a vendor overcharged them or billed twice.
 license: Apache-2.0
-compatibility: Scripts need Python 3.9 or newer; reading PDFs needs pdftotext (Poppler), optional. The scripts make no network calls and need no API key or account. Any model works (photos need one with vision): a local model keeps the whole audit offline, and a hosted model receives the invoices' text and images (step 0).
+compatibility: Scripts need Python 3.9 or newer; reading PDFs needs pdftotext (Poppler), optional. The scripts make no network calls and need no API key or account. Any model works (photos need one with vision); a local model keeps the whole audit offline, and a hosted model receives the invoices' text and images (step 0).
 metadata:
   author: Corpus (teakesdev)
   tags: "invoices, accounts-payable, bookkeeping, receipts, ocr, vision, audit, offline, privacy"

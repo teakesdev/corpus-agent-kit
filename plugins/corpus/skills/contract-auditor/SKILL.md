@@ -2,7 +2,7 @@
 name: contract-auditor
 description: Audit a contract before someone signs or renews it, privately, with a scan script that runs on this computer and sends nothing (fully offline with a local model) (SaaS and vendor agreements, master services agreements, NDAs, freelance and client contracts, statements of work) for auto-renewal and cancellation-window traps, uncapped or one-sided liability and indemnity, IP ownership grabs, fee escalators and payment terms, one-sided termination and missing protections, and write a Markdown risk summary with severity, the exact quoted clause, the risk in plain English and a suggested redline. Use when the person asks to review, audit, check, red-flag or summarize the risks in a contract, agreement, NDA, MSA, SOW or terms of service.
 license: Apache-2.0
-compatibility: Scripts need Python 3.9 or newer; reading PDFs needs pdftotext (Poppler), optional. The scripts make no network calls and need no API key or account. Any model works: a local model keeps the whole audit offline, and a hosted model receives the contract's text (step 0).
+compatibility: Scripts need Python 3.9 or newer; reading PDFs needs pdftotext (Poppler), optional. The scripts make no network calls and need no API key or account. Any model works; a local model keeps the whole audit offline, and a hosted model receives the contract's text (step 0).
 metadata:
   author: Corpus (teakesdev)
   tags: "contracts, contract-review, legal, nda, msa, saas, vendor, redline, offline, privacy"
