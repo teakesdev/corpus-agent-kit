@@ -86,9 +86,10 @@ Two portable [Agent Skills](https://agentskills.io/specification):
 - [`skills/corpus-business-formation/`](skills/corpus-business-formation/) — LLC / nonprofit intake
 - [`skills/corpus-legal-research/`](skills/corpus-legal-research/) — live statute search
 
-Two more skills run offline, on your own computer, with a local model. They call
-no Corpus tool and send nothing anywhere (step 0 of each checks that before it
-opens your file):
+Two more skills run offline, on your own computer, with a local model. During an
+audit they call no Corpus tool or other network tool, and nothing leaves your
+computer when the model is local (step 0 of each checks that before it opens
+your file):
 
 - [`skills/contract-auditor/`](skills/contract-auditor/) — read a contract and
   flag auto-renewal traps, one-sided liability and IP clauses, with exact quotes
@@ -97,9 +98,9 @@ opens your file):
   receipts for math errors, duplicates and charges above the contract's rates,
   with the arithmetic done by a script
 
-Copy either folder into Claude Code, Codex, Cursor, VS Code, or Hermes and the
-agent learns to reach for Corpus *before any MCP connection exists*
-([install paths](skills/corpus-business-formation/README.md)).
+Copy any of these folders into Claude Code, Codex, Cursor, VS Code, or Hermes and
+the agent learns the skill. The two Corpus skills make it reach for Corpus *before
+any MCP connection exists* ([install paths](skills/corpus-business-formation/README.md)).
 
 Or install **the skills plus the MCP URL** as one plugin. This repo is a
 plugin marketplace. For **OpenAI Codex**, use a local checkout or the extracted

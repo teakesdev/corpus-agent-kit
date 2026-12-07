@@ -192,7 +192,52 @@ def check_doctrine() -> list[str]:
     return errors
 
 
-doctrine_errors = check_doctrine()
+def check_plugin_frontmatter(skill_names: list[str]) -> list[str]:
+    """Agent Plugins v1 limits on each packaged SKILL.md, as Hermes enforces them.
+
+    A skill that breaks one is dropped when the plugin loads (Hermes logs "metadata must map
+    string keys to string values" and lists the plugin without that skill), and
+    `hermes plugins doctor` still says OK. So the check is here, not left to an install.
+    """
+    errors: list[str] = []
+    for name in skill_names:
+        path = root / "skills" / name / "SKILL.md"
+        if not path.is_file():
+            continue  # reported as a missing canonical skill below
+        text = path.read_text(encoding="utf-8").lstrip("\ufeff")
+        lines = text.split("\n")
+        if not lines or lines[0].strip() != "---" or "---" not in [l.strip() for l in lines[1:]]:
+            errors.append(f"skills/{name}/SKILL.md: frontmatter must open and close with ---")
+            continue
+        front = lines[1 : [l.strip() for l in lines[1:]].index("---") + 1]
+        field = {m.group(1): m.group(2).strip() for l in front if (m := re.match(r"^([A-Za-z][\w-]*):\s*(.*)$", l))}
+        declared = field.get("name", "").strip('"')
+        if declared != name:
+            errors.append(f"skills/{name}/SKILL.md: name {declared!r} must equal the folder name")
+        description = frontmatter_description(text)
+        if not 1 <= len(description) <= 1024:
+            errors.append(f"skills/{name}/SKILL.md: description must be 1 to 1024 characters (is {len(description)})")
+        if "compatibility" in field and not 1 <= len(field["compatibility"].strip('"')) <= 500:
+            errors.append(f"skills/{name}/SKILL.md: compatibility must be 1 to 500 characters")
+        if "metadata" in field:
+            at = front.index(next(l for l in front if l.startswith("metadata:")))
+            block = []
+            for l in front[at + 1 :]:
+                if not l.startswith((" ", "\t")):
+                    break
+                block.append(l)
+            if not block and field["metadata"] == "":
+                errors.append(f"skills/{name}/SKILL.md: metadata is empty")
+            for l in block:
+                if not re.match(r"^ {2}[A-Za-z][\w-]*: (?![\[{])\S.*$", l):
+                    errors.append(
+                        f"skills/{name}/SKILL.md: metadata must map string keys to string values, "
+                        f"flat (Agent Plugins v1; Hermes drops the skill otherwise); got {l.strip()!r}"
+                    )
+    return errors
+
+
+doctrine_errors = check_doctrine() + check_plugin_frontmatter(names)
 if doctrine_errors:
     sys.stderr.write("skill doctrine:\n")
     for err in doctrine_errors:

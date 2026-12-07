@@ -5,9 +5,8 @@ license: Apache-2.0
 compatibility: Scripts need Python 3.9 or newer; reading PDFs needs pdftotext (Poppler), optional. The scripts make no network calls and need no API key or account; an offline audit also needs a local model (step 0).
 metadata:
   author: Corpus (teakesdev)
-  hermes:
-    tags: [contracts, contract-review, legal, nda, msa, saas, vendor, redline, offline, privacy]
-    related_skills: [invoice-auditor]
+  tags: "contracts, contract-review, legal, nda, msa, saas, vendor, redline, offline, privacy"
+  related_skills: "invoice-auditor"
 ---
 
 # Contract auditor: a private first read of a contract
