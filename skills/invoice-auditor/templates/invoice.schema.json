@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invoice, as printed",
+  "description": "One invoice or receipt, copied exactly as printed, for scripts/audit_invoices.py. Copy wrong numbers as they are; never fix, fill in or round. A field not printed is null; a field that cannot be read is named in 'unreadable'. Amounts may keep their printed form (\"$1,950.00\", \"(150.00)\"). Dates are YYYY-MM-DD.",
+  "type": "object",
+  "required": ["vendor_name", "invoice_number", "invoice_date", "line_items", "total"],
+  "properties": {
+    "source_file": {"type": "string", "description": "The original file's path inside the audited folder, e.g. 2026/nov/INV-1.png. The extraction is named after it: extracted/2026__nov__INV-1.png.json."},
+    "decimal_comma": {"type": "boolean", "description": "true when the invoice writes decimals with a comma (1.234,56). Without it, 1,95 is an error, not a guess."},
+    "vendor_name": {"type": ["string", "null"]},
+    "vendor_address": {"type": ["string", "null"]},
+    "vendor_tax_id": {"type": ["string", "null"], "description": "EIN, VAT or GST number if printed."},
+    "invoice_number": {"type": ["string", "null"]},
+    "invoice_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+    "due_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+    "currency": {"type": ["string", "null"], "description": "Three-letter code: as printed, or from a symbol that leaves no doubt (€ EUR, £ GBP). A bare $ is USD only when the vendor's address is in the US; otherwise null."},
+    "bill_to": {"type": ["string", "null"]},
+    "po_number": {"type": ["string", "null"]},
+    "payment_instructions": {"type": ["string", "null"], "description": "Bank, account ending, payee, remit-to address, exactly as printed. Never a full account number."},
+    "line_items": {
+      "type": "array",
+      "description": "One entry per printed row, in printed order, including rows that repeat.",
+      "items": {
+        "type": "object",
+        "required": ["description", "amount"],
+        "properties": {
+          "line": {"type": ["integer", "string"], "description": "The printed row number, or the position from 1."},
+          "description": {"type": "string"},
+          "service_date": {"type": ["string", "null"], "description": "YYYY-MM-DD; first day of a printed range."},
+          "service_end_date": {"type": ["string", "null"], "description": "YYYY-MM-DD; last day of a printed range, else null."},
+          "quantity": {"type": ["string", "number", "null"], "description": "The number only (\"12\"); the unit goes in 'unit'. A fraction such as 1/2 is not read: write 0.5 only if that is what is printed."},
+          "unit": {"type": ["string", "null"], "description": "hour, month, each, user..."},
+          "unit_price": {"type": ["string", "number", "null"]},
+          "amount": {"type": ["string", "number", "null"], "description": "The line total as printed."},
+          "rate_key": {"type": ["string", "null"], "description": "The matching key in rates.json, or null."}
+        }
+      }
+    },
+    "subtotal": {"type": ["string", "number", "null"]},
+    "discount": {"type": ["string", "number", "null"], "description": "As a positive amount."},
+    "shipping": {"type": ["string", "number", "null"]},
+    "other_charges": {"type": ["string", "number", "null"]},
+    "tax_rate": {"type": ["string", "number", "null"], "description": "\"8.25%\" or 0.0825, only if printed."},
+    "tax": {"type": ["string", "number", "null"]},
+    "total": {"type": ["string", "number", "null"]},
+    "amount_paid": {"type": ["string", "number", "null"]},
+    "balance_due": {"type": ["string", "number", "null"]},
+    "notes": {"type": "string", "description": "Any other printed text worth keeping, verbatim."},
+    "unreadable": {"type": "array", "items": {"type": "string"}, "description": "Fields that could not be read, e.g. \"line_items[2].quantity\"."}
+  },
+  "examples": [
+    {
+      "source_file": "receipts/2026-10-02_office-supply.jpg",
+      "vendor_name": "Example Office Supply Co.",
+      "vendor_address": "10 Market Street, Springfield",
+      "vendor_tax_id": null,
+      "invoice_number": "R-55120",
+      "invoice_date": "2026-10-02",
+      "due_date": null,
+      "currency": "USD",
+      "bill_to": null,
+      "po_number": null,
+      "payment_instructions": "Paid by card ending 1111",
+      "line_items": [
+        {"line": 1, "description": "Copy paper, 10 reams", "service_date": null, "quantity": "2", "unit": "each", "unit_price": "$54.99", "amount": "$109.98", "rate_key": null},
+        {"line": 2, "description": "Toner cartridge", "service_date": null, "quantity": "1", "unit": "each", "unit_price": "$89.00", "amount": "$89.00", "rate_key": null}
+      ],
+      "subtotal": "$198.98",
+      "discount": null,
+      "shipping": null,
+      "other_charges": null,
+      "tax_rate": "8.25%",
+      "tax": "$16.42",
+      "total": "$215.40",
+      "amount_paid": "$215.40",
+      "balance_due": "$0.00",
+      "notes": "",
+      "unreadable": []
+    }
+  ]
+}
