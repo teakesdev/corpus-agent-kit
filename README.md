@@ -18,9 +18,9 @@ Open-source connectors for [Corpus Law](https://corpuslaw.us). Two jobs, one ser
   compares filing options and prepares the filing. Every filing stops at a
   human approval gate, where a person reviews it and pays.
 
-The plugin also carries two offline skills, `contract-auditor` and
-`invoice-auditor`: audit a contract or an invoice on your own computer, and
-nothing leaves it when the model is local.
+The plugin also carries two audit skills, `contract-auditor` and
+`invoice-auditor`: audit a contract or an invoice with any model, and nothing
+leaves your computer when the model is local.
 
 [![Winner — Qwen Cloud Hackathon, Track 4](https://img.shields.io/badge/Winner-Qwen%20Cloud%20Hackathon%20·%20Track%204-6f42c1)](https://devpost.com/software/corpus-mcp)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -86,10 +86,9 @@ Two portable [Agent Skills](https://agentskills.io/specification):
 - [`skills/corpus-business-formation/`](skills/corpus-business-formation/) — LLC / nonprofit intake
 - [`skills/corpus-legal-research/`](skills/corpus-legal-research/) — live statute search
 
-Two more skills run offline, on your own computer, with a local model. During an
-audit they call no Corpus tool or other network tool, and nothing leaves your
-computer when the model is local (step 0 of each checks that before it opens
-your file):
+Two more skills audit documents with any model. During an audit they call no
+Corpus tool or other network tool, and nothing leaves your computer when the
+model is local (step 0 of each says where your file goes before it opens it):
 
 - [`skills/contract-auditor/`](skills/contract-auditor/) — read a contract and
   flag auto-renewal traps, one-sided liability and IP clauses, with exact quotes

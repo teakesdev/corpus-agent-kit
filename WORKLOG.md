@@ -186,3 +186,16 @@ item and guide excerpt no longer tell a US-formed LLC to phone the IRS; the syst
 prompt says line 7d (December 2026 SS-4). Not deployed: the FC service ships separately.
 External listings still carry older copy until republished (Corpus
 `docs/runbooks/agent-kit-republish-2026-11.md`).
+
+## 2026-12-07 — Corpus Business & LLC Formation (0.4.0); audit Step 0 tells instead of blocking
+
+ty renamed the plugin's listing title to **Corpus Business & LLC Formation** (the install name stays
+`corpus`, and the Claude package stays `corpuslaw-formation`). The Claude and Cursor display names,
+the plugin descriptions and `plugins/corpus/README.md` now lead with business formation and name the
+contract and invoice auditors. `docs/media/hermes-banner.png` is the new 1600x800 listing image for
+the Hermes catalog entry.
+
+Step 0 of `contract-auditor` and `invoice-auditor` no longer refuses to open the file until the person
+confirms a local model: it says where the text goes (local: stays on the computer; hosted: goes to that
+provider) and goes on. Ported upstream first (Corpus `684a71c5d`), then mirrored. Plugins train 0.4.0.
+Not published anywhere but GitHub until the Hermes catalog pin moves.

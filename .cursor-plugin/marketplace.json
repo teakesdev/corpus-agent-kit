@@ -6,15 +6,15 @@
   },
   "metadata": {
     "description": "US legal research and business-formation tools for coding agents and Grok Bot, from Corpus.",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
     {
       "name": "corpus",
       "source": "corpus",
-      "description": "Search and cite US law from official sources, and run an LLC or nonprofit formation intake end to end. Bundles formation + research skills plus the hosted Corpus MCP server. Never auto-files; the founder pays by hosted Stripe link or USDC and confirms by email; filing still needs human approval.",
-      "version": "0.3.0",
+      "description": "Form a US LLC or nonprofit in any state: the agent runs the intake and the founder reviews and pays on corpuslaw.us (hosted Stripe link or USDC, confirmed by email). Never auto-files; filing still needs human approval. Bundles formation, research and contract/invoice audit skills plus the hosted Corpus MCP server.",
+      "version": "0.4.0",
       "author": {
         "name": "Corpus",
         "url": "https://corpuslaw.us"
