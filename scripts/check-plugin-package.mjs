@@ -125,7 +125,11 @@ function checkDirectory(rel = '') {
 checkDirectory();
 assert.deepEqual(readFileSync(directory + '/LICENSE'), readFileSync('LICENSE'));
 for (const file of directorySkills) {
-  assert.ok(readFileSync(directory + '/' + file, 'utf8').trim(), 'missing content in ' + file);
+  const text = readFileSync(directory + '/' + file, 'utf8');
+  assert.ok(text.trim(), 'missing content in ' + file);
+  // The directory flags dotted research tool names as well as actual URLs.
+  // Keep server addresses in the manifest and top-level README.
+  assert.doesNotMatch(text, /https?:\/\/|\b(?:law|formation)\.[a-z_]+|\bcorpuslaw\.us\b/i, file);
 }
 const directoryManifest = read(directory + '/.claude-plugin/plugin.json');
 assert.equal(directoryManifest.icon, './' + directoryIcon);
@@ -147,7 +151,7 @@ for (const file of [...directorySkills, 'README.md', '.claude-plugin/plugin.json
   assert.doesNotMatch(content, /\b(?:usdc|solana|crypto(?:currency)?|wallet|legalzoom)\b|formation\.(?:compare|checkout|payment_status|webhook)|\/api\/v1\/formation\/orders|\/api\/mcp(?!\/claude\b)/i, file);
 }
 const formationSkill = readFileSync(directory + '/' + directorySkills[0], 'utf8');
-for (const term of ['formation.requirements', 'baseQuote', 'formation.handoff']) assert.ok(formationSkill.includes(term));
+for (const term of ['formation requirements tool', 'baseQuote', 'draft handoff tool']) assert.ok(formationSkill.includes(term));
 const directoryReadme = readFileSync(directory + '/README.md', 'utf8');
 assert.ok(directoryReadme.includes(directoryUrl));
 for (const [key, route] of Object.entries({
