@@ -1,0 +1,4 @@
+interface:
+  display_name: "Corpus Startup Launch"
+  short_description: "Plan a US business launch, costs, and local checks"
+  default_prompt: "Use $corpus-startup-launch to plan a US business launch and show verified costs before any filing."
