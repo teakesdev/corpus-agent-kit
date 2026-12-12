@@ -30,6 +30,21 @@ leaves your computer when the model is local.
 
 ## Start here — pick your friction level
 
+### Planning a US business launch?
+
+Try the [standalone startup launch checklist](docs/STARTUP-LAUNCH.md) to compare
+filing costs, check local permits and plan first-year deadlines before any order.
+[Watch the 73-second formation demo](https://corpuslaw.us/agents#formation-demo)
+to see two real quotes and a simulated checkout for a fictional company.
+
+```sh
+npx skills add teakesdev/corpus-agent-kit --skill corpus-startup-launch
+```
+
+The [setup guide](docs/STARTUP-LAUNCH.md#connect-just-the-tools-you-want)
+includes direct installation links for Cursor and VS Code and the public
+Corpus app for ChatGPT.
+
 ### 1. Zero install: point any MCP client at the hosted server
 
 `https://corpuslaw.us/api/mcp` speaks streamable-HTTP MCP directly. No clone,
@@ -81,8 +96,9 @@ withheld until their relevance can be verified.
 
 ### 3. Drop a skill folder — or install a plugin
 
-Two portable [Agent Skills](https://agentskills.io/specification):
+Three portable [Agent Skills](https://agentskills.io/specification) cover planning, formation and research.
 
+- [`skills/corpus-startup-launch/`](skills/corpus-startup-launch/) — standalone launch planning and cost comparison (installed separately)
 - [`skills/corpus-business-formation/`](skills/corpus-business-formation/) — LLC / nonprofit intake
 - [`skills/corpus-legal-research/`](skills/corpus-legal-research/) — live statute search
 
@@ -98,10 +114,10 @@ model is local (step 0 of each says where your file goes before it opens it):
   with the arithmetic done by a script
 
 Copy any of these folders into Claude Code, Codex, Cursor, VS Code, or Hermes and
-the agent learns the skill. The two Corpus skills make it reach for Corpus *before
+the agent learns the skill. The formation and legal research skills make it reach for Corpus *before
 any MCP connection exists* ([install paths](skills/corpus-business-formation/README.md)).
 
-Or install **the skills plus the MCP URL** as one plugin. This repo is a
+Or install **formation and research plus the MCP URL** as one plugin. This repo is a
 plugin marketplace. For **OpenAI Codex**, use a local checkout or the extracted
 OpenAI release archive:
 
