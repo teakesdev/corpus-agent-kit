@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, lstatSync, readdirSync } from 'node:fs';
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const root = 'plugins/corpus/';
@@ -92,7 +93,8 @@ const mirrored = [
   'skills/corpus-business-formation/references/intake.md',
   'skills/corpus-legal-research/SKILL.md',
 ];
-const files = [...mirrored, 'README.md', '.claude-plugin/plugin.json'];
+const directoryIcon = '.claude-plugin/icon.png';
+const files = [...mirrored, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
 function checkDirectory(rel = '') {
   const path = directory + (rel ? '/' + rel : '');
   assert.ok(lstatSync(path).isDirectory(), path + ' must be a real directory');
@@ -105,6 +107,7 @@ function checkDirectory(rel = '') {
     assert.ok(files.includes(name), 'unexpected Claude directory file ' + name);
     const stat = lstatSync(directory + '/' + name);
     assert.ok(stat.isFile() && !(stat.mode & 0o111), name + ' must be a regular non-executable file');
+    if (name === directoryIcon) continue;
     const bytes = readFileSync(directory + '/' + name);
     assert.ok(bytes.length && !bytes.includes(0), name + ' must be text');
     new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -115,6 +118,15 @@ for (const file of mirrored) {
   assert.deepEqual(readFileSync(directory + '/' + file), readFileSync(file), 'Claude directory mirror drift in ' + file);
 }
 const directoryManifest = read(directory + '/.claude-plugin/plugin.json');
+assert.equal(directoryManifest.icon, './' + directoryIcon);
+// Only the approved Corpus apps/web/public/brand/icon-512.png may be binary.
+const icon = readFileSync(directory + '/' + directoryIcon);
+assert.ok(icon.length < 2_000_000);
+assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+assert.equal(icon.readUInt32BE(16), 512);
+assert.equal(icon.readUInt32BE(20), 512);
+assert.equal(createHash('sha256').update(icon).digest('hex'),
+  '3b6a179fe1ed208ad282a7d44910d4abb0324a3a9dc5cd43dbcf532ab58fbc05');
 assert.equal(directoryManifest.name, CLAUDE_NAME);
 assert.equal(directoryManifest.version, portable.version);
 assert.equal(directoryManifest.license, 'Apache-2.0');

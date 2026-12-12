@@ -30,6 +30,7 @@
       "url": "https://corpuslaw.us/api/mcp"
     }
   },
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://corpuslaw.us/agents/claude",
   "privacyPolicyUrl": "https://corpuslaw.us/privacy",
   "termsOfServiceUrl": "https://corpuslaw.us/terms",
