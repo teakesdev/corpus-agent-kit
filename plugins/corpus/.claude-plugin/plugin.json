@@ -1,7 +1,7 @@
 {
   "name": "corpuslaw-formation",
   "displayName": "Corpus Business & LLC Formation",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Form a US LLC or nonprofit with Claude: it runs the intake, checks the state's rules and live price, and gives the founder a prefilled Corpus link to review and pay. Audits contracts and invoices with exact quotes and script-checked math. Also searches US law with verbatim citations from official sources.",
   "author": {
     "name": "Renaissance AI Solutions",

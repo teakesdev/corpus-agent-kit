@@ -1,8 +1,8 @@
 {
   "name": "corpuslaw-formation",
   "displayName": "Corpus Business & LLC Formation",
-  "version": "0.4.0",
-  "description": "Compare US LLC and nonprofit formation costs, check state requirements, prepare a draft for founder review, and research US laws with citations. The founder decides whether to order and pays directly.",
+  "version": "0.4.1",
+  "description": "Check US LLC and nonprofit formation requirements and base costs, prepare a business draft for review on Corpus, and research US laws with citations. The plugin cannot place orders or take payment.",
   "author": {
     "name": "Renaissance AI Solutions",
     "url": "https://corpuslaw.us"
@@ -27,7 +27,7 @@
   "mcpServers": {
     "corpus": {
       "type": "http",
-      "url": "https://corpuslaw.us/api/mcp"
+      "url": "https://corpuslaw.us/api/mcp/claude"
     }
   },
   "icon": "./.claude-plugin/icon.png",

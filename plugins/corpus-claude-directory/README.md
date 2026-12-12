@@ -1,28 +1,27 @@
 # Corpus Business & LLC Formation for Claude
 
-Plan a US LLC or nonprofit, prepare a draft for founder review, or search federal, state and local law with citations. Corpus provides information and filing services. It is not a law firm and does not provide legal advice.
+Check US formation costs and requirements, prepare a business draft, or look up laws with citations. Corpus provides filing services and general information. It is not a law firm and does not give legal advice.
 
-## Get started
+## Getting started
 
-Install this plugin in Claude and review the permissions for the hosted Corpus MCP server at `https://corpuslaw.us/api/mcp`. The connection works without a key. No local server or script is required.
+Review the plugin's connection to `https://corpuslaw.us/api/mcp/claude`. This public, read-only server requires no account or key. It provides state checklists and quotes, industry code suggestions, draft links, and three legal research tools.
 
-Try one of these requests.
+Try these prompts.
 
-- “Show me the current Texas LLC fee breakdown. Stop at a quote. Leave my information blank.”
-- “Find the relevant city ordinance for my permit question and show me the cited text. Tell me if coverage is missing.”
+- “Break down the current Texas LLC base cost. Stop at the quote.”
+- “Prepare a draft for a member-managed Wyoming LLC called Juniper Studio LLC. We design websites. Show me industry codes before I choose.”
+- “Find the Texas statute on LLC registered offices. Give me the citation, exact wording and source.”
 
-## What leaves your device
+## What the plugin shares
 
-When you use the hosted tools, Claude sends your requests and any intake details you supply to Corpus. A business draft may include contact and address information. Share only the details needed for the task. Keep draft URLs, order links and confirmation emails private. Never paste tax IDs, card details, API keys or wallet secrets into chat.
+Claude sends the relevant state, business information or research query to Corpus when you use the tools. Keep personal details and identification numbers out of chat. A draft link contains the business details you chose to include. Keep it private.
+
+A quote or draft creates no order. If you continue on corpuslaw.us, you enter any personal details there, review the filing and its costs, and decide whether to proceed. Claude cannot collect payment or submit a filing.
+
+## Troubleshooting
+
+If the tools are missing, check the plugin connection and reopen the conversation. If pricing is unavailable, check the current amount on Corpus before relying on an estimate. A coverage gap or an empty search result does not establish that a rule is absent.
 
 [Privacy policy](https://corpuslaw.us/privacy) · [Terms of service](https://corpuslaw.us/terms) · [Support](https://corpuslaw.us/support) · [Claude setup](https://corpuslaw.us/agents/claude)
-
-## From quote to filing
-
-A quote or handoff does not place an order. You may review and finish a draft on Corpus. For an order placed through the connected agent, review the current total, recurring terms and acknowledgments before explicitly approving it. Pay on the hosted page yourself. Other supported payment options, including USDC when available, require your choice. Confirm by email within 48 hours after payment. State approval is separate.
-
-## Package scope
-
-This directory edition contains the formation and legal research skills and a single hosted MCP connection. The skills mirror the corresponding files in the [Corpus Agent Kit](https://github.com/teakesdev/corpus-agent-kit). The full kit also offers separate document auditors.
 
 Licensed under [Apache 2.0](LICENSE).

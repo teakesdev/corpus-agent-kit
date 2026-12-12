@@ -15,6 +15,7 @@ accept changes here:
 | `skills/*/SKILL.md`, `skills/corpus-business-formation/references/` | Mirrored from upstream `packages/skills/` (hashes in `skills/UPSTREAM.sha256`) — file an issue instead |
 | `plugins/corpus/skills/` | Generated copies — never edit; run `scripts/check-plugin-skill-drift.sh --write` |
 | `plugins/corpus-codex/skills/` | Generated (canonical skills + `overlays/openai/snippets`) — never edit; run `python3 scripts/sync-codex-skills.py` |
+| `plugins/corpus-claude-directory/skills/` | Maintained separately for the six read-only Claude directory tools. Keep the public server and directory skills in sync. |
 | `overlays/openai/snippets/` | The OpenAI-only $0-formation first-response notice — mirrored from upstream; file an issue instead |
 
 ## Development

@@ -93,18 +93,17 @@ for (const name of ['corpus-business-formation', 'corpus-legal-research']) {
   assert.ok(existsSync('skills/' + name + '/SKILL.md'));
 }
 
-// The Claude directory bundle mirrors the neutral skill originals byte for byte.
-// Keep this a closed set. The full plugin's audit programs and art stay separate.
+// The directory skills use a narrower server than the general-purpose kit.
+// Keep this a closed set so a portable fallback or executable cannot slip in.
 const directory = 'plugins/corpus-claude-directory';
-const mirrored = [
-  'LICENSE',
+const directorySkills = [
   'skills/corpus-business-formation/SKILL.md',
-  'skills/corpus-business-formation/references/harness-setup.md',
   'skills/corpus-business-formation/references/intake.md',
+  'skills/corpus-business-formation/references/harness-setup.md',
   'skills/corpus-legal-research/SKILL.md',
 ];
 const directoryIcon = '.claude-plugin/icon.png';
-const files = [...mirrored, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
+const files = ['LICENSE', ...directorySkills, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
 function checkDirectory(rel = '') {
   const path = directory + (rel ? '/' + rel : '');
   assert.ok(lstatSync(path).isDirectory(), path + ' must be a real directory');
@@ -124,8 +123,9 @@ function checkDirectory(rel = '') {
   }
 }
 checkDirectory();
-for (const file of mirrored) {
-  assert.deepEqual(readFileSync(directory + '/' + file), readFileSync(file), 'Claude directory mirror drift in ' + file);
+assert.deepEqual(readFileSync(directory + '/LICENSE'), readFileSync('LICENSE'));
+for (const file of directorySkills) {
+  assert.ok(readFileSync(directory + '/' + file, 'utf8').trim(), 'missing content in ' + file);
 }
 const directoryManifest = read(directory + '/.claude-plugin/plugin.json');
 assert.equal(directoryManifest.icon, './' + directoryIcon);
@@ -140,8 +140,16 @@ assert.equal(createHash('sha256').update(icon).digest('hex'),
 assert.equal(directoryManifest.name, CLAUDE_NAME);
 assert.equal(directoryManifest.version, portable.version);
 assert.equal(directoryManifest.license, 'Apache-2.0');
-assert.deepEqual(directoryManifest.mcpServers, { corpus: { type: 'http', url } });
+const directoryUrl = url + '/claude';
+assert.deepEqual(directoryManifest.mcpServers, { corpus: { type: 'http', url: directoryUrl } });
+for (const file of [...directorySkills, 'README.md', '.claude-plugin/plugin.json']) {
+  const content = readFileSync(directory + '/' + file, 'utf8');
+  assert.doesNotMatch(content, /\b(?:usdc|solana|crypto(?:currency)?|wallet|legalzoom)\b|formation\.(?:compare|checkout|payment_status|webhook)|\/api\/v1\/formation\/orders|\/api\/mcp(?!\/claude\b)/i, file);
+}
+const formationSkill = readFileSync(directory + '/' + directorySkills[0], 'utf8');
+for (const term of ['formation.requirements', 'baseQuote', 'formation.handoff']) assert.ok(formationSkill.includes(term));
 const directoryReadme = readFileSync(directory + '/README.md', 'utf8');
+assert.ok(directoryReadme.includes(directoryUrl));
 for (const [key, route] of Object.entries({
   privacyPolicyUrl: 'privacy', termsOfServiceUrl: 'terms', documentationUrl: 'agents/claude', supportUrl: 'support',
 })) {
