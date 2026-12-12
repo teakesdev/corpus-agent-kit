@@ -21,6 +21,16 @@ for (const [folder, transport, name] of [['.claude-plugin', 'http', CLAUDE_NAME]
   if (manifest.logo) assert.ok(existsSync(root + manifest.logo));
   const market = read(folder + '/marketplace.json');
   assert.ok(market.plugins.some(p => p.name === name), 'marketplace must expose Corpus');
+  if (folder === '.cursor-plugin') {
+    // Cursor's validator resolves source from the repo root and accepts only a
+    // small set of entry fields. Keep author, logo and version on the plugin.
+    assert.equal(market.metadata?.pluginRoot, undefined);
+    assert.deepEqual(market.plugins, [
+      { name, source: 'plugins/corpus', description: manifest.description },
+    ]);
+    assert.equal(manifest.variables?.properties?.CORPUS_API_KEY, undefined,
+      'the headerless connector never sends this key');
+  }
 }
 for (const name of ['corpus-business-formation', 'corpus-legal-research']) {
   assert.ok(existsSync(root + 'skills/' + name + '/SKILL.md'));

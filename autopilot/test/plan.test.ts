@@ -402,7 +402,16 @@ describe("real hosted formatter contract", () => {
     expect(plan.sources.some(s => s.kind === "law")).toBe(false);
     expect(plan.warnings.join(" ")).not.toContain("No relevant provision was verified");
     expect(plan.pricing.available).toBe(true);
-    expect(plan.pricing.lines).toEqual(hostedTranscripts.requirements.split("\n").filter(line => line.startsWith("PRICE (live):")));
+    const transcript = hostedTranscripts.requirements.split("\n");
+    expect(plan.pricing.lines).toEqual([
+      transcript.find(line => line.startsWith("PRICE (live):")),
+      transcript.find(line => line.startsWith("RENEWAL (show before approval):")),
+      expect.stringMatching(/^BLACK FRIDAY DISCOUNT:/),
+    ]);
+    expect(plan.pricing.lines[2]).not.toContain("Tell the founder");
+    expect(plan.pricing.lines[1]).toContain("$99.00/year from year 2");
+    expect(plan.pricing.lines[1]).toContain("no automatic charge");
+    expect(plan.pricing.lines[1]).toContain("outside today's total");
     expect(plan.pricing.lines[0]).toContain("included in the Corpus bundle; state requirements vary");
     expect(plan.items.every(i => i.needsCheck)).toBe(true);
   });

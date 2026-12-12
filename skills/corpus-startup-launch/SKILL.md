@@ -6,7 +6,7 @@ metadata:
   compatibility: Works offline for planning. Live fees and rules require internet access. Corpus MCP is optional.
   author: Corpus
   homepage: https://corpuslaw.us/agents
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Plan a US business launch
@@ -36,7 +36,12 @@ For an applicable Corpus quote, call `formation.requirements` once per candidate
 GET https://corpuslaw.us/api/v1/formation/requirements?entityType=llc&state=TX
 ```
 
-Check the returned state and entity. For JSON, require `ok` and `pricing.available` to be true. Divide cent amounts by 100. Verify that `stateFeeCents` + `registeredAgentCents` + `corpusMarginCents` equals `totalCents` within `pricing`. This base amount excludes optional extras. Check member limits and conditions. Review `afterFormationDuties` against official sources. Distinguish known costs from unknown amounts, including later renewals. If an option is unsupported, sources disagree, a request fails or the agent is offline, mark that item unverified and link the source to check. Never substitute a different entity or invent a price.
+Match the returned state and entity before quoting. If Corpus reports `not_offered`, explain that Corpus does not offer this combination and link the state's filing instructions. If pricing is unavailable, the sources disagree or the request fails, mark the price unverified. Never substitute a different entity or invent a price.
+
+- **Due today.** Show the state fee, first year of registered-agent service, Corpus service fee and base total as separate dollar amounts. List optional extras separately. For JSON require `ok` and `pricing.available` to be true. Verify that `stateFeeCents` + `registeredAgentCents` + `corpusMarginCents` equals `totalCents` within `pricing` before quoting. Divide cents by 100.
+- **Later costs.** Use the live tool's renewal terms or the JSON object `pricing.registeredAgentRenewal`. Show `annualCents` in dollars per year from `startsYear`. When `automatic` and `includedInTotal` are both false, say renewal with Corpus is optional, carries no automatic charge and is outside today's total. Distinguish this choice from any state requirement to maintain a registered agent. If renewal details are missing or inconsistent, mark them unverified. Never infer renewal pricing from the first-year fee or add it to today's total.
+
+Check member limits and conditions. Review `afterFormationDuties` against official sources.
 
 ## Return a plan and stop
 
