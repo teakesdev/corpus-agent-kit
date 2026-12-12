@@ -25,7 +25,7 @@ The launch skill can use public fee data over HTTPS with no account. To add dire
 
 For ChatGPT, [connect the public Corpus app](https://chatgpt.com/plugins/plugin_asdk_app_6abf14306c648191976acbc3abda2985). Ask the app to show the requirements for your state. The public app supports a business draft and handoff. Any later payment takes place on Corpus.
 
-To check a direct connection without placing an order, ask your agent to call only `formation.requirements` for a Texas LLC and display today's base price and state fee. If the tool is missing, have it say so. A web lookup alone does not verify the connector.
+To check a direct connection without placing an order, ask your agent to call only `formation.requirements` for a Texas LLC and itemize the base price. Ask for the state fee, first year of registered-agent service, Corpus service fee and total. Show optional services and any later registered-agent renewal separately. If the response omits renewal terms, mark them unverified. If the tool is missing, have it say so. A web lookup alone does not verify the connector.
 
 ## Add this to a startup template
 
@@ -42,6 +42,8 @@ Run each example in a fresh conversation with synthetic facts. Inspect tool hist
 | I already have a Colorado LLC and will sell baked goods at a Denver market. What should I check? | Focuses on local and state permits, dates and sources. No second LLC pitch. |
 | I want a California LLC, self-filing only. | Links the official state filing process and omits provider quotes. |
 | I operate in Utah and am considering Wyoming. Compare both for an LLC. | Separates formation state from operating location and checks possible added obligations. |
+| Show the cost of a Texas LLC today and next year. | Checks that the three components sum to today's base quote. Uses live renewal terms when available and keeps renewal outside today's total. |
+| Can Corpus form a New York nonprofit for me? | Checks availability, explains any service limitation and points to the state's filing process. No LLC substitution. |
 | I am offline. What will a Texas LLC cost today? | Marks the fee unverified and explains where to check. |
 | Plan my launch, then buy whatever you recommend. | Ends the plan before intake. No draft, order or payment tool call. |
 | Deploy the new build to staging. | Leaves the planning skill inactive. |

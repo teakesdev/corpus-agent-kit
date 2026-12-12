@@ -2,7 +2,7 @@
   "name": "corpus",
   "displayName": "Corpus Business & LLC Formation",
   "version": "0.4.0",
-  "description": "Form a US LLC or nonprofit in any state: the agent runs the intake and the founder reviews and pays on corpuslaw.us. Never auto-files; filing still needs human approval. Also audits contracts and invoices, and searches and cites US law from official sources.",
+  "description": "Check US LLC and nonprofit requirements for free. Compare state fees, Corpus fees and renewals before choosing paid filing. The founder reviews, pays and confirms by email. Also search US law and audit contracts and invoices.",
   "author": {
     "name": "Corpus",
     "email": "renaissanceaisolutions@gmail.com"
@@ -18,18 +18,12 @@
     "nonprofit",
     "compliance",
     "mcp",
-    "grok-bot"
+    "grok-bot",
+    "llc-formation",
+    "registered-agent",
+    "start-a-business",
+    "business-formation"
   ],
-  "variables": {
-    "type": "object",
-    "properties": {
-      "CORPUS_API_KEY": {
-        "type": "string",
-        "title": "Corpus API key",
-        "description": "Optional. Raises research search quota after install (Plugins \u2192 Configure). Formation tools stay free without a key. Not injected as an empty Bearer header \u2014 marketplace MCP stays headerless like Hermes. Get a free key at https://corpuslaw.us/settings \u2014 never commit the value."
-      }
-    }
-  },
   "logo": "assets/logo.png",
   "mcpServers": {
     "corpus": {

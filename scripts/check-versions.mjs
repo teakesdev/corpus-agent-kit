@@ -29,7 +29,8 @@ function trains(root) {
     ['.claude-plugin/marketplace.json', ['metadata', 'version']],
     ['.claude-plugin/marketplace.json', ['plugins', '*', 'version']],
     ['.cursor-plugin/marketplace.json', ['metadata', 'version']],
-    ['.cursor-plugin/marketplace.json', ['plugins', '*', 'version']],
+    // The Cursor entry schema excludes version. Still check older kits if present.
+    ['.cursor-plugin/marketplace.json', ['plugins', '*', 'version'], true],
   ];
   // Every plugin package under plugins/ is found, so a new one is covered without an edit here.
   const pluginsDir = join(root, 'plugins');

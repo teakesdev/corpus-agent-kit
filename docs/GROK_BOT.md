@@ -46,7 +46,7 @@ only:
 X-Corpus-Rehearsal: <token>
 ```
 
-The token is stored in Vercel as `FORMATION_AGENT_CHECKOUT_REHEARSAL_TOKEN`.
+The deployment sets `FORMATION_AGENT_CHECKOUT_REHEARSAL_TOKEN`.
 Never write it into this repo, a bot template, or a marketplace manifest.
 
 Rules:
@@ -78,14 +78,20 @@ Hermes (Agent Plugins v1) and Claude Code (`.claude-plugin/`).
 manifest) alongside Agent Plugins `plugin.json` / `mcp.json` and Claude's
 `.claude-plugin/`. Same hosted MCP + skills — no second Corpus surface.
 
-Repo root: `.cursor-plugin/marketplace.json` (pluginRoot `plugins`).
+The root [marketplace manifest](../.cursor-plugin/marketplace.json) points
+directly to `plugins/corpus`. Keep the version, keywords, and logo in the
+[plugin manifest](../plugins/corpus/.cursor-plugin/plugin.json).
 
 **Publish:** Ty submits https://github.com/teakesdev/corpus-agent-kit at
 https://cursor.com/marketplace/publish (manual review). Local test:
 symlink `plugins/corpus` into `~/.cursor/plugins/local/corpus`, reload Cursor.
 
-Optional `CORPUS_API_KEY` is declared but MCP stays headerless (no empty
-Bearer). Formation intake remains free to start; GATE 2 (never auto-file) stays intact. Logo: `plugins/corpus/assets/logo.png`.
+The plugin connects anonymously and never asks for a key. To use a research
+key, configure a separate private connector as described above. Formation
+intake is free. Show the state fee, Corpus fees, optional extras and renewals
+before the founder chooses whether to pay for filing.
+
+Logo: `plugins/corpus/assets/logo.png`.
 
 ## Optional bot template
 

@@ -89,11 +89,10 @@ ln -s "$(pwd)/plugins/corpus" ~/.cursor/plugins/local/corpus
 2. Submit the repository URL at https://cursor.com/marketplace/publish
 3. Wait for Cursor's curated review (open-source required; updates re-reviewed).
 
-Optional `CORPUS_API_KEY`: declared as a plugin variable (not stored in the
-repo). Marketplace MCP stays **headerless** (same as Hermes) so an unset key
-cannot expand to `Bearer ` and break anonymous use. Formation stays free;
-set a key under Plugins → Configure / connector settings when you want higher
-research quota.
+The plugin connects anonymously. For higher research limits, use a private
+connector with a Bearer key as described in [GROK_BOT.md](GROK_BOT.md).
+Formation intake is free. Filing costs extra. Ask for the state fee, Corpus
+fees, optional services and renewal amounts before agreeing to pay.
 
 Marketplace MCP stays headerless on purpose — the agent-checkout rehearsal
 header (`X-Corpus-Rehearsal`) belongs on a private connector only, never in this
