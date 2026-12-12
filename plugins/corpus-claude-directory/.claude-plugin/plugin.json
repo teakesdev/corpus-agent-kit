@@ -1,7 +1,7 @@
 {
   "name": "corpuslaw-formation",
   "displayName": "Corpus Business & LLC Formation",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Check US LLC and nonprofit formation requirements and base costs, prepare a business draft for review on Corpus, and research US laws with citations. The plugin cannot place orders or take payment.",
   "author": {
     "name": "Renaissance AI Solutions",

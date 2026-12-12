@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "corpus",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Corpus Business & LLC Formation: check costs and form a US LLC or nonprofit where available, audit contracts and invoices, and search US law with citations",
   "author": {
     "name": "Corpus",
