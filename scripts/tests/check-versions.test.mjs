@@ -9,6 +9,7 @@ import { check, bump } from '../check-versions.mjs';
 const FILES = [
   'gemini-extension.json', 'qwen-extension.json', 'kimi.plugin.json', 'glama.json', 'package-lock.json',
   '.claude-plugin/marketplace.json', '.cursor-plugin/marketplace.json', 'mcp-server/package.json',
+  'plugins/corpus-claude-directory/.claude-plugin/plugin.json',
   'plugins/corpus/plugin.json', 'plugins/corpus/.claude-plugin/plugin.json',
   'plugins/corpus/.cursor-plugin/plugin.json', 'plugins/corpus-codex/.codex-plugin/plugin.json', 'server.json',
 ];
@@ -52,6 +53,7 @@ test('bump sets one train, leaves the other and the rest of each file alone', ()
     const before = Object.fromEntries(FILES.map(f => [f, readFileSync(join(dir, f), 'utf8')]));
     const changed = bump(dir, 'plugins', '7.0.0');
     assert.ok(changed.includes('plugins/corpus-codex/.codex-plugin/plugin.json'));
+    assert.ok(changed.includes('plugins/corpus-claude-directory/.claude-plugin/plugin.json'));
     assert.ok(!changed.includes('mcp-server/package.json'));
     const r = check(dir);
     assert.ok(r.ok, r.problems.join('\n'));

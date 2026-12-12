@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, existsSync, lstatSync, readdirSync } from 'node:fs';
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const root = 'plugins/corpus/';
 const portable = read(root + 'plugin.json');
@@ -81,4 +82,62 @@ assert.equal(read('kimi.plugin.json').skills, './skills/');
 for (const name of ['corpus-business-formation', 'corpus-legal-research']) {
   assert.ok(existsSync('skills/' + name + '/SKILL.md'));
 }
+
+// The Claude directory bundle mirrors the neutral skill originals byte for byte.
+// Keep this a closed set. The full plugin's audit programs and art stay separate.
+const directory = 'plugins/corpus-claude-directory';
+const mirrored = [
+  'LICENSE',
+  'skills/corpus-business-formation/SKILL.md',
+  'skills/corpus-business-formation/references/harness-setup.md',
+  'skills/corpus-business-formation/references/intake.md',
+  'skills/corpus-legal-research/SKILL.md',
+];
+const directoryIcon = '.claude-plugin/icon.png';
+const files = [...mirrored, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
+function checkDirectory(rel = '') {
+  const path = directory + (rel ? '/' + rel : '');
+  assert.ok(lstatSync(path).isDirectory(), path + ' must be a real directory');
+  for (const item of readdirSync(path)) {
+    const name = rel ? rel + '/' + item : item;
+    if (files.some(file => file.startsWith(name + '/'))) {
+      checkDirectory(name);
+      continue;
+    }
+    assert.ok(files.includes(name), 'unexpected Claude directory file ' + name);
+    const stat = lstatSync(directory + '/' + name);
+    assert.ok(stat.isFile() && !(stat.mode & 0o111), name + ' must be a regular non-executable file');
+    if (name === directoryIcon) continue;
+    const bytes = readFileSync(directory + '/' + name);
+    assert.ok(bytes.length && !bytes.includes(0), name + ' must be text');
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  }
+}
+checkDirectory();
+for (const file of mirrored) {
+  assert.deepEqual(readFileSync(directory + '/' + file), readFileSync(file), 'Claude directory mirror drift in ' + file);
+}
+const directoryManifest = read(directory + '/.claude-plugin/plugin.json');
+assert.equal(directoryManifest.icon, './' + directoryIcon);
+// Only the approved Corpus apps/web/public/brand/icon-512.png may be binary.
+const icon = readFileSync(directory + '/' + directoryIcon);
+assert.ok(icon.length < 2_000_000);
+assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+assert.equal(icon.readUInt32BE(16), 512);
+assert.equal(icon.readUInt32BE(20), 512);
+assert.equal(createHash('sha256').update(icon).digest('hex'),
+  '3b6a179fe1ed208ad282a7d44910d4abb0324a3a9dc5cd43dbcf532ab58fbc05');
+assert.equal(directoryManifest.name, CLAUDE_NAME);
+assert.equal(directoryManifest.version, portable.version);
+assert.equal(directoryManifest.license, 'Apache-2.0');
+assert.deepEqual(directoryManifest.mcpServers, { corpus: { type: 'http', url } });
+const directoryReadme = readFileSync(directory + '/README.md', 'utf8');
+for (const [key, route] of Object.entries({
+  privacyPolicyUrl: 'privacy', termsOfServiceUrl: 'terms', documentationUrl: 'agents/claude', supportUrl: 'support',
+})) {
+  const expected = 'https://corpuslaw.us/' + route;
+  assert.equal(directoryManifest[key], expected);
+  assert.ok(directoryReadme.includes('(' + expected + ')'), 'missing README link for ' + key);
+}
+
 console.log('Plugin manifests, transports, marketplace entries, skills and assets agree.');

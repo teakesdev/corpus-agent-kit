@@ -1,0 +1,38 @@
+{
+  "name": "corpuslaw-formation",
+  "displayName": "Corpus Business & LLC Formation",
+  "version": "0.4.0",
+  "description": "Compare US LLC and nonprofit formation costs, check state requirements, prepare a draft for founder review, and research US laws with citations. The founder decides whether to order and pays directly.",
+  "author": {
+    "name": "Renaissance AI Solutions",
+    "url": "https://corpuslaw.us"
+  },
+  "homepage": "https://corpuslaw.us/agents",
+  "repository": "https://github.com/teakesdev/corpus-agent-kit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "llc",
+    "llc-formation",
+    "form-an-llc",
+    "nonprofit",
+    "incorporate",
+    "business-formation",
+    "registered-agent",
+    "start-a-business",
+    "legal",
+    "law",
+    "compliance",
+    "mcp"
+  ],
+  "mcpServers": {
+    "corpus": {
+      "type": "http",
+      "url": "https://corpuslaw.us/api/mcp"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://corpuslaw.us/agents/claude",
+  "privacyPolicyUrl": "https://corpuslaw.us/privacy",
+  "termsOfServiceUrl": "https://corpuslaw.us/terms",
+  "supportUrl": "https://corpuslaw.us/support"
+}
