@@ -93,73 +93,99 @@ for (const name of ['corpus-business-formation', 'corpus-legal-research']) {
   assert.ok(existsSync('skills/' + name + '/SKILL.md'));
 }
 
-// The directory skills use a narrower server than the general-purpose kit.
-// Keep this a closed set so a portable fallback or executable cannot slip in.
-const directory = 'plugins/corpus-claude-directory';
-const directorySkills = [
-  'skills/corpus-business-formation/SKILL.md',
-  'skills/corpus-business-formation/references/intake.md',
-  'skills/corpus-business-formation/references/harness-setup.md',
-  'skills/corpus-legal-research/SKILL.md',
-];
+// The directory plugins use a narrower server than the general-purpose kit.
+// Keep each a closed set so a portable fallback or executable cannot slip in.
 const directoryIcon = '.claude-plugin/icon.png';
-const files = ['LICENSE', ...directorySkills, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
-function checkDirectory(rel = '') {
-  const path = directory + (rel ? '/' + rel : '');
-  assert.ok(lstatSync(path).isDirectory(), path + ' must be a real directory');
-  for (const item of readdirSync(path)) {
-    const name = rel ? rel + '/' + item : item;
-    if (files.some(file => file.startsWith(name + '/'))) {
-      checkDirectory(name);
-      continue;
-    }
-    assert.ok(files.includes(name), 'unexpected Claude directory file ' + name);
-    const stat = lstatSync(directory + '/' + name);
-    assert.ok(stat.isFile() && !(stat.mode & 0o111), name + ' must be a regular non-executable file');
-    if (name === directoryIcon) continue;
-    const bytes = readFileSync(directory + '/' + name);
-    assert.ok(bytes.length && !bytes.includes(0), name + ' must be text');
-    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  }
-}
-checkDirectory();
-assert.deepEqual(readFileSync(directory + '/LICENSE'), readFileSync('LICENSE'));
-for (const file of directorySkills) {
-  const text = readFileSync(directory + '/' + file, 'utf8');
-  assert.ok(text.trim(), 'missing content in ' + file);
-  // The directory flags dotted research tool names as well as actual URLs.
-  // Keep server addresses in the manifest and top-level README.
-  assert.doesNotMatch(text, /https?:\/\/|\b(?:law|formation)\.[a-z_]+|\bcorpuslaw\.us\b/i, file);
-}
-const directoryManifest = read(directory + '/.claude-plugin/plugin.json');
-assert.equal(directoryManifest.icon, './' + directoryIcon);
-// Only the approved Corpus apps/web/public/brand/icon-512.png may be binary.
-const icon = readFileSync(directory + '/' + directoryIcon);
-assert.ok(icon.length < 2_000_000);
-assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-assert.equal(icon.readUInt32BE(16), 512);
-assert.equal(icon.readUInt32BE(20), 512);
-assert.equal(createHash('sha256').update(icon).digest('hex'),
-  '3b6a179fe1ed208ad282a7d44910d4abb0324a3a9dc5cd43dbcf532ab58fbc05');
-assert.equal(directoryManifest.name, CLAUDE_NAME);
-assert.equal(directoryManifest.version, portable.version);
-assert.equal(directoryManifest.license, 'Apache-2.0');
 const directoryUrl = url + '/claude';
-assert.deepEqual(directoryManifest.mcpServers, { corpus: { type: 'http', url: directoryUrl } });
-for (const file of [...directorySkills, 'README.md', '.claude-plugin/plugin.json']) {
-  const content = readFileSync(directory + '/' + file, 'utf8');
-  assert.doesNotMatch(content, /\b(?:usdc|solana|crypto(?:currency)?|wallet|legalzoom)\b|formation\.(?:compare|checkout|payment_status|webhook)|\/api\/v1\/formation\/orders|\/api\/mcp(?!\/claude\b)/i, file);
+function checkDirectoryPlugin({ directory, name, skills }) {
+  const files = ['LICENSE', ...skills, 'README.md', '.claude-plugin/plugin.json', directoryIcon];
+  function checkDirectory(rel = '') {
+    const path = directory + (rel ? '/' + rel : '');
+    assert.ok(lstatSync(path).isDirectory(), path + ' must be a real directory');
+    for (const item of readdirSync(path)) {
+      const entry = rel ? rel + '/' + item : item;
+      if (files.some(file => file.startsWith(entry + '/'))) {
+        checkDirectory(entry);
+        continue;
+      }
+      assert.ok(files.includes(entry), 'unexpected Claude directory file ' + directory + '/' + entry);
+      const stat = lstatSync(directory + '/' + entry);
+      assert.ok(stat.isFile() && !(stat.mode & 0o111), entry + ' must be a regular non-executable file');
+      if (entry === directoryIcon) continue;
+      const bytes = readFileSync(directory + '/' + entry);
+      assert.ok(bytes.length && !bytes.includes(0), entry + ' must be text');
+      new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    }
+  }
+  checkDirectory();
+  for (const file of files) assert.ok(existsSync(directory + '/' + file), 'missing ' + directory + '/' + file);
+  assert.deepEqual(readFileSync(directory + '/LICENSE'), readFileSync('LICENSE'));
+  for (const file of skills) {
+    const text = readFileSync(directory + '/' + file, 'utf8');
+    assert.ok(text.trim(), 'missing content in ' + file);
+    // The directory flags dotted research tool names as well as actual URLs.
+    // Keep server addresses in the manifest and top-level README.
+    assert.doesNotMatch(text, /https?:\/\/|\b(?:law|formation)\.[a-z_]+|\bcorpuslaw\.us\b/i, file);
+  }
+  const manifest = read(directory + '/.claude-plugin/plugin.json');
+  assert.equal(manifest.icon, './' + directoryIcon);
+  // Only the approved Corpus apps/web/public/brand/icon-512.png may be binary.
+  const icon = readFileSync(directory + '/' + directoryIcon);
+  assert.ok(icon.length < 2_000_000);
+  assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(icon.readUInt32BE(16), 512);
+  assert.equal(icon.readUInt32BE(20), 512);
+  assert.equal(createHash('sha256').update(icon).digest('hex'),
+    '3b6a179fe1ed208ad282a7d44910d4abb0324a3a9dc5cd43dbcf532ab58fbc05');
+  assert.equal(manifest.name, name);
+  assert.equal(manifest.version, portable.version);
+  assert.equal(manifest.license, 'Apache-2.0');
+  assert.deepEqual(manifest.mcpServers, { corpus: { type: 'http', url: directoryUrl } });
+  for (const file of [...skills, 'README.md', '.claude-plugin/plugin.json']) {
+    const content = readFileSync(directory + '/' + file, 'utf8');
+    assert.doesNotMatch(content, /\b(?:usdc|solana|crypto(?:currency)?|wallet|legalzoom)\b|formation\.(?:compare|checkout|payment_status|webhook)|\/api\/v1\/formation\/orders|\/api\/mcp(?!\/claude\b)/i, file);
+  }
+  const readme = readFileSync(directory + '/README.md', 'utf8');
+  assert.ok(readme.includes(directoryUrl));
+  for (const [key, route] of Object.entries({
+    privacyPolicyUrl: 'privacy', termsOfServiceUrl: 'terms', documentationUrl: 'agents/claude', supportUrl: 'support',
+  })) {
+    const expected = 'https://corpuslaw.us/' + route;
+    assert.equal(manifest[key], expected);
+    assert.ok(readme.includes('(' + expected + ')'), 'missing README link for ' + key + ' in ' + directory);
+  }
+  return { manifest, readme };
 }
-const formationSkill = readFileSync(directory + '/' + directorySkills[0], 'utf8');
+
+const formationDirectory = 'plugins/corpus-claude-directory';
+checkDirectoryPlugin({
+  directory: formationDirectory,
+  name: CLAUDE_NAME,
+  skills: [
+    'skills/corpus-business-formation/SKILL.md',
+    'skills/corpus-business-formation/references/intake.md',
+    'skills/corpus-business-formation/references/harness-setup.md',
+    'skills/corpus-legal-research/SKILL.md',
+  ],
+});
+const formationSkill = readFileSync(formationDirectory + '/skills/corpus-business-formation/SKILL.md', 'utf8');
 for (const term of ['formation requirements tool', 'baseQuote', 'draft handoff tool']) assert.ok(formationSkill.includes(term));
-const directoryReadme = readFileSync(directory + '/README.md', 'utf8');
-assert.ok(directoryReadme.includes(directoryUrl));
-for (const [key, route] of Object.entries({
-  privacyPolicyUrl: 'privacy', termsOfServiceUrl: 'terms', documentationUrl: 'agents/claude', supportUrl: 'support',
-})) {
-  const expected = 'https://corpuslaw.us/' + route;
-  assert.equal(directoryManifest[key], expected);
-  assert.ok(directoryReadme.includes('(' + expected + ')'), 'missing README link for ' + key);
+
+// A second directory listing for legal research: statutes and codes, nothing about forming a business.
+const researchDirectory = 'plugins/corpus-legal-research-directory';
+const researchSkills = ['skills/corpus-legal-research/SKILL.md', 'skills/corpus-statute-cite-check/SKILL.md'];
+const research = checkDirectoryPlugin({ directory: researchDirectory, name: 'corpuslaw-legal-research', skills: researchSkills });
+// The research skill is the one the formation listing ships; keep them identical.
+assert.deepEqual(readFileSync(researchDirectory + '/' + researchSkills[0]), readFileSync(formationDirectory + '/' + researchSkills[0]));
+// The README may say the shared server also has business tools; the skills and listing stay on research.
+for (const file of [...researchSkills, '.claude-plugin/plugin.json']) {
+  const content = readFileSync(researchDirectory + '/' + file, 'utf8');
+  assert.doesNotMatch(content, /\bformation\b|\bLLC\b|\bincorporat|\bnonprofit\b|draft handoff|industry code/i, researchDirectory + '/' + file);
 }
+const citeCheck = readFileSync(researchDirectory + '/' + researchSkills[1], 'utf8');
+for (const term of ['name: corpus-statute-cite-check', 'legal search tool', 'full-text provision tool', 'jurisdiction coverage tool', 'NOT FOUND', 'NOT COVERED', 'QUOTE DIFFERS', 'case law']) {
+  assert.ok(citeCheck.includes(term), 'cite-check skill must mention ' + term);
+}
+assert.match(research.manifest.displayName, /Legal Research/);
 
 console.log('Plugin manifests, transports, marketplace entries, skills and assets agree.');

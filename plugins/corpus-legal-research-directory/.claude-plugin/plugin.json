@@ -1,0 +1,36 @@
+{
+  "name": "corpuslaw-legal-research",
+  "displayName": "Corpus Legal Research: US Statutes & Codes",
+  "version": "0.4.2",
+  "description": "Search official US federal, state and city statutes and codes with verbatim citations, and check the statute and code cites in a draft or brief against the official text. Pairs with case-law tools such as CourtListener. The plugin cannot file anything or take payment.",
+  "author": {
+    "name": "Renaissance AI Solutions",
+    "url": "https://corpuslaw.us"
+  },
+  "homepage": "https://corpuslaw.us/agents",
+  "repository": "https://github.com/teakesdev/corpus-agent-kit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "legal",
+    "legal-research",
+    "law",
+    "statutes",
+    "codes",
+    "municipal-code",
+    "citations",
+    "cite-check",
+    "compliance",
+    "mcp"
+  ],
+  "mcpServers": {
+    "corpus": {
+      "type": "http",
+      "url": "https://corpuslaw.us/api/mcp/claude"
+    }
+  },
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://corpuslaw.us/agents/claude",
+  "privacyPolicyUrl": "https://corpuslaw.us/privacy",
+  "termsOfServiceUrl": "https://corpuslaw.us/terms",
+  "supportUrl": "https://corpuslaw.us/support"
+}
