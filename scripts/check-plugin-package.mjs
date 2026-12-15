@@ -182,6 +182,10 @@ for (const file of [...researchSkills, '.claude-plugin/plugin.json']) {
   const content = readFileSync(researchDirectory + '/' + file, 'utf8');
   assert.doesNotMatch(content, /\bformation\b|\bLLC\b|\bincorporat|\bnonprofit\b|draft handoff|industry code/i, researchDirectory + '/' + file);
 }
+// The directory's policy check flagged vendor steering in the formation listing; name no outside product anywhere here.
+for (const file of [...researchSkills, 'README.md', '.claude-plugin/plugin.json']) {
+  assert.doesNotMatch(readFileSync(researchDirectory + '/' + file, 'utf8'), /courtlistener|westlaw|lexis|casetext|fastcase/i, researchDirectory + '/' + file);
+}
 const citeCheck = readFileSync(researchDirectory + '/' + researchSkills[1], 'utf8');
 for (const term of ['name: corpus-statute-cite-check', 'legal search tool', 'full-text provision tool', 'jurisdiction coverage tool', 'NOT FOUND', 'NOT COVERED', 'QUOTE DIFFERS', 'case law']) {
   assert.ok(citeCheck.includes(term), 'cite-check skill must mention ' + term);

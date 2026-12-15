@@ -6,7 +6,7 @@ license: Apache-2.0
 
 # Check the statute and code citations in a draft
 
-Use this before a draft that cites US statutes or codes goes to a court, client or reader. It checks statutes, codes and regulations only. It does not check case law: say so, and suggest a case-law tool such as CourtListener for case citations.
+Use this before a draft that cites US statutes or codes goes to a court, client or reader. It checks statutes, codes and regulations only. It does not check case law: say so, and suggest checking case citations with a case-law research tool.
 
 Research calls share a limited allowance, so keep to the budget below: at most two searches per citation, one full-text read per citation, and the coverage list at most once per check.
 

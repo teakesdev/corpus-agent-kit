@@ -1,6 +1,6 @@
 # Corpus Legal Research for Claude
 
-Search official US federal, state and city statutes and codes, quote them with verbatim citations, and check the statute and code cites in a draft before it goes out. Corpus covers statutes and codes; pair it with a case-law tool such as CourtListener for court opinions. Corpus provides general information. It is not a law firm and does not give legal advice.
+Search official US federal, state and city statutes and codes, quote them with verbatim citations, and check the statute and code cites in a draft before it goes out. Corpus covers statutes and codes; pair it with a case-law research tool for court opinions. Corpus provides general information. It is not a law firm and does not give legal advice.
 
 ## Getting started
 
