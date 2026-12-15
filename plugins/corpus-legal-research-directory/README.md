@@ -15,7 +15,7 @@ Try these prompts.
 ## Skills
 
 - **Legal research** finds the provision, reads its full official text, and answers with the verified citation, a short quotation and the source.
-- **Statute cite check** lists every statute, code and regulation cite in a draft and marks each FOUND, QUOTE DIFFERS, NOT FOUND or NOT COVERED. It does not check case citations.
+- **Statute cite check** lists every statute, code and regulation cite in a draft and marks each FOUND, QUOTE DIFFERS, NOT FOUND, NOT COVERED or NOT CHECKED. It keeps to a small search budget and stops if Corpus reports a usage limit. It does not check case citations.
 
 ## What the plugin shares
 

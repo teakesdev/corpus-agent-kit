@@ -186,6 +186,11 @@ const citeCheck = readFileSync(researchDirectory + '/' + researchSkills[1], 'utf
 for (const term of ['name: corpus-statute-cite-check', 'legal search tool', 'full-text provision tool', 'jurisdiction coverage tool', 'NOT FOUND', 'NOT COVERED', 'QUOTE DIFFERS', 'case law']) {
   assert.ok(citeCheck.includes(term), 'cite-check skill must mention ' + term);
 }
+// Anonymous users get a small monthly research allowance, so the check keeps to a fixed budget
+// and stops calling the server once it refuses for a limit.
+for (const term of ['NOT CHECKED', 'at most two searches per citation', 'at most once per check', 'one full-text read per citation', 'stop calling the tools']) {
+  assert.ok(citeCheck.includes(term), 'cite-check skill must set its search budget: ' + term);
+}
 assert.match(research.manifest.displayName, /Legal Research/);
 
 console.log('Plugin manifests, transports, marketplace entries, skills and assets agree.');
