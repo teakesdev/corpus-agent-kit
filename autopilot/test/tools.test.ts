@@ -53,6 +53,47 @@ describe("searchLaw", () => {
     const text = await searchLaw("anything");
     expect(text).toMatch(/unavailable/i);
   });
+
+  // The hosted route answers a quota or rate-limit refusal in one of two shapes. Until the Corpus change of
+  // 2026-11-29 deploys it is a JSON-RPC error; after it, a tool RESULT with isError: true and the old code in
+  // _meta["us.corpuslaw/refusal"]. The refusal text is written for an agent whose user can make a key. Here the
+  // model is mid-intake with a founder who cannot, so both shapes must come back as "citations pending".
+  const quotaText = "Anonymous research quota used up (250 searches/month per IP). Create a free API key at https://corpuslaw.us/settings.";
+  const refusal = (code: number, reason: string, text: string, extra: Record<string, unknown> = {}) => ({
+    jsonrpc: "2.0", id: 1,
+    result: {
+      content: [{ type: "text", text }],
+      structuredContent: { text, isError: true },
+      isError: true,
+      _meta: { "us.corpuslaw/refusal": { code, reason, ...extra } },
+    },
+  });
+  const wrapped = (reason: string) =>
+    `Law search is temporarily unavailable (${reason}). Continue the intake and note that citations are pending.`;
+
+  it("treats a quota refusal RESULT like the JSON-RPC error it replaced", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(refusal(-32002, "quota_exhausted", quotaText)))));
+    expect(await searchLaw("anything")).toBe(wrapped(quotaText));
+  });
+  it("treats a rate-limit refusal RESULT the same way", async () => {
+    const text = "Rate limit reached. Retry in 12 seconds.";
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(refusal(-32003, "rate_limited", text, { retryAfterSec: 12 })))));
+    expect(await searchLaw("anything")).toBe(wrapped(text));
+  });
+  it("still wraps the JSON-RPC error shape, which a deployment from before the change returns", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      jsonrpc: "2.0", id: 1, error: { code: -32002, message: quotaText },
+    }))));
+    expect(await searchLaw("anything")).toBe(wrapped(quotaText));
+  });
+  it("passes an ordinary tool error through, so the model can correct its own call", async () => {
+    const text = 'Unknown jurisdiction "zz". Call law.list_coverage to see valid short codes (e.g. TX, US, CA-SF).';
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+      jsonrpc: "2.0", id: 1,
+      result: { content: [{ type: "text", text }], structuredContent: { text, isError: true }, isError: true },
+    }))));
+    expect(await searchLaw("zoning", "zz")).toBe(text);
+  });
 });
 
 describe("formatChecklist", () => {
